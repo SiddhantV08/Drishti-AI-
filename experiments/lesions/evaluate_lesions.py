@@ -82,31 +82,62 @@ def native_maps(model, rec: dict, cached: Path) -> tuple[np.ndarray, list[np.nda
     return maps, truth
 
 
-def score_test(model, name: str, records: list[dict]) -> dict:
-    """Pooled pixel AUPR per class over the split, at native resolution.
+#: Score bins for the pooled precision-recall curve. Pixels whose scores fall
+#: in one bin are treated as tied - a 1e-4 step in probability.
+BINS = 10_000
+#: The optic disc has no selection-split annotation (DDR has none), so its
+#: mask uses the plain sigmoid decision point instead of a fitted threshold.
+OPTIC_DISC_THRESHOLD = 0.5
+
+
+def ap_from_histograms(pos: np.ndarray, neg: np.ndarray) -> float | None:
+    """Step-wise average precision from per-bin positive/negative counts,
+    thresholds swept from the highest bin down (ties grouped, as sklearn does)."""
+    if pos.sum() == 0:
+        return None
+    tp = np.cumsum(pos[::-1]); fp = np.cumsum(neg[::-1])
+    precision = tp / np.maximum(tp + fp, 1)
+    return float((precision * pos[::-1]).sum() / pos.sum())
+
+
+def score_test(model, name: str, records: list[dict], thresholds: dict) -> dict:
+    """Pooled pixel AUPR and Dice per class over the split, at native resolution.
 
     Pooled rather than averaged per image: an image without a given lesion has
     no precision-recall curve of its own, and pooling is how the IDRiD
-    challenge ranked entries. Every 2nd pixel each way keeps memory bounded on
-    4288x2848 frames; at that density the AUPR moves in the fourth decimal.
+    challenge ranked entries. Every pixel counts; running histograms keep the
+    memory flat however many images there are.
     """
-    probs = {c: [] for c in range(5)}
-    truths = {c: [] for c in range(5)}
+    pos = np.zeros((5, BINS), np.int64); neg = np.zeros((5, BINS), np.int64)
+    conf = np.zeros((5, 3), np.int64)  # tp, fp, fn at the class threshold
+    images = np.zeros(5, int); with_class = np.zeros(5, int)
     for i, rec in enumerate(records, 1):
         maps, truth = native_maps(model, rec, T.cache_record(rec))
         for c in range(5):
-            if rec["known"][c]:
-                probs[c].append(maps[c, ::2, ::2].ravel())
-                truths[c].append(truth[c][::2, ::2].ravel().astype(bool))
+            if not rec["known"][c]:
+                continue
+            t = truth[c].astype(bool)
+            b = np.minimum((maps[c] * BINS).astype(np.int64), BINS - 1)
+            pos[c] += np.bincount(b[t], minlength=BINS)
+            neg[c] += np.bincount(b[~t], minlength=BINS)
+            name_c = T.CLASSES[c]
+            thr = thresholds[name_c]["threshold"] if name_c in thresholds else OPTIC_DISC_THRESHOLD
+            pred = maps[c] >= thr
+            conf[c] += [int((pred & t).sum()), int((pred & ~t).sum()), int((~pred & t).sum())]
+            images[c] += 1; with_class[c] += bool(t.any())
         if i % 25 == 0:
             print(f"  {name} {i}/{len(records)}", flush=True)
     scores = {}
     for c in range(5):
-        if probs[c]:
-            truth = np.concatenate(truths[c])
-            scores[T.CLASSES[c]] = {"aupr": T.aupr(np.concatenate(probs[c]), truth),
-                                    "images": len(probs[c]),
-                                    "images_with_class": int(sum(t.any() for t in truths[c]))}
+        if images[c]:
+            tp, fp, fn = conf[c]
+            name_c = T.CLASSES[c]
+            scores[name_c] = {
+                "aupr": ap_from_histograms(pos[c], neg[c]),
+                "dice": float(2 * tp / max(2 * tp + fp + fn, 1)) if tp + fn else None,
+                "threshold": thresholds[name_c]["threshold"] if name_c in thresholds else OPTIC_DISC_THRESHOLD,
+                "images": int(images[c]), "images_with_class": int(with_class[c]),
+            }
     return scores
 
 
@@ -161,7 +192,7 @@ def main() -> None:
     print("thresholds (DDR valid):", json.dumps(thresholds, indent=1))
 
     tests = {"idrid_test": T.idrid_records("test"), "ddr_test": T.ddr_records("test")}
-    results = {name: score_test(model, name, recs) for name, recs in tests.items()}
+    results = {name: score_test(model, name, recs, thresholds) for name, recs in tests.items()}
 
     ref = reference(model, thresholds)
     parity = export(model, valid[0])
@@ -175,8 +206,10 @@ def main() -> None:
         "thresholds": thresholds,
         "test": results,
         "test_protocol": ("Pooled pixel AUPR per class at native resolution against the "
-                          "original masks, every 2nd pixel each way. Thresholds and the "
-                          "checkpoint were chosen on DDR lesion valid only."),
+                          "original masks, every pixel, scores binned at 1e-4. Dice at the "
+                          "class threshold. Lesion thresholds and the checkpoint were chosen "
+                          "on DDR lesion valid only; the optic disc uses 0.5, since no "
+                          "selection-split disc annotation exists."),
         "weights_sha256": hashlib.sha256(weights.read_bytes()).hexdigest(),
         "onnx_parity": parity,
         "reference": ref,
