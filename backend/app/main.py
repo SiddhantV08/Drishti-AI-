@@ -4,7 +4,7 @@ import io
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from PIL import Image, UnidentifiedImageError
 
 from . import db
@@ -14,7 +14,7 @@ from .contract import (
     ReviewAction,
     ScreeningRequest,
 )
-from .services import pipeline, rag, simulation
+from .services import pipeline, rag, report, simulation
 from .services.pipeline import ASSET_DIR
 
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
@@ -97,6 +97,20 @@ def get_screening(screening_id: str) -> dict:
     if result is None:
         raise HTTPException(404, "Screening not found.")
     return result
+
+
+@app.get("/screening/{screening_id}/report.pdf")
+def screening_report(screening_id: str) -> Response:
+    """The printable report, rendered from the stored result."""
+    with db.session() as conn:
+        result = db.get_screening(conn, screening_id)
+        context = db.report_context(conn, screening_id)
+    if result is None or context is None:
+        raise HTTPException(404, "Screening not found.")
+    pdf = report.build_pdf(result, context["created_at"], context["patient"],
+                           context["reviews"], ASSET_DIR)
+    return Response(pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="screening-{screening_id}.pdf"'})
 
 
 @app.get("/patients/{patient_ref}/history")

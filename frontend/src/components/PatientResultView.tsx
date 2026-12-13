@@ -1,4 +1,4 @@
-import type { PatientResult } from "../api";
+import { reportUrl, type PatientResult } from "../api";
 import { EyePanel } from "./EyePanel";
 import { VerdictPanel } from "./VerdictPanel";
 import "./PatientResultView.css";
@@ -25,6 +25,14 @@ export function PatientResultView({ result }: { result: PatientResult }) {
 
       <div className="result-decision">
         <VerdictPanel result={result} />
+        <a
+          className="result-report"
+          href={reportUrl(result.screening_id)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Download report (PDF)
+        </a>
         <p className="result-disclaimer">{result.disclaimer}</p>
       </div>
     </article>

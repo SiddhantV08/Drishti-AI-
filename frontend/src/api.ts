@@ -103,6 +103,10 @@ export interface ScenarioResult {
 
 export const assetUrl = (path: string | null) => (path ? `${BASE}${path}` : null);
 
+/** The printable report, rendered by the backend from the stored result. */
+export const reportUrl = (screeningId: string) =>
+  `${BASE}/screening/${encodeURIComponent(screeningId)}/report.pdf`;
+
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const detail = await res.json().catch(() => ({ detail: res.statusText }));
