@@ -1,0 +1,114 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+The project rules (non-negotiable clinical constraints, stub policy, working
+style) live in AGENTS.md and apply here in full:
+
+@AGENTS.md
+
+## Commands
+
+The venv lives at the repo root. On Windows the interpreter is
+`.venv/Scripts/python.exe`, not `.venv/bin/python`.
+
+Windows notes:
+- `backend/app/__init__.py` preloads onnxruntime's bundled DLL. Windows 11
+  ships an older `onnxruntime.dll` in System32 that otherwise gets loaded and
+  crashes the import. Don't remove it.
+- The fetch scripts call `uvx`; `uv` is installed into the venv, so put
+  `.venv/Scripts` on `PATH` before running them.
+- `test_external_validation_used_the_shipped_preprocessing` fails on x86: the
+  IDRiD record was produced on Apple Silicon, and `cv2.GaussianBlur` differs
+  slightly across CPUs. Model outputs still match the recorded out-of-fold
+  predictions to 0.025. Re-running `scripts/validate_idrid.py` here resolves it;
+  loosening the tolerance does not.
+
+```bash
+# setup
+python -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
+cd frontend && npm install
+
+# run (API on :8000, UI on :5173)
+cd backend && PYTHONPATH=. ../.venv/bin/python -m uvicorn app.main:app --reload
+cd frontend && npm run dev
+
+# backend tests: all, one file, one test
+cd backend && PYTHONPATH=. ../.venv/bin/python -m pytest tests/ -q
+cd backend && PYTHONPATH=. ../.venv/bin/python -m pytest tests/test_pipeline.py -q
+cd backend && PYTHONPATH=. ../.venv/bin/python -m pytest tests/test_pipeline.py -k <name> -q
+
+# frontend
+cd frontend && npm run lint      # oxlint
+cd frontend && npm run build     # tsc -b && vite build (the type check)
+```
+
+Untracked artifacts that tests and the demo depend on:
+
+```bash
+gh release download model-v1 --dir matlab/models   # ONNX weights
+python scripts/fetch_demo_images.py                 # six APTOS demo captures
+python scripts/fetch_calibration_images.py          # quality-gate fit set
+```
+
+Tests that need weights, fetched images or dataset labels **skip** rather than
+fail when those are absent (`needs_weights`, `needs_labels`, `pending` markers).
+A green run on a fresh checkout is not a run of the classifier — check the skip
+count before claiming something is verified.
+
+## Architecture
+
+**The contract is the spine.** `backend/app/contract.py` (Pydantic) defines
+`EyeResult`, `PatientResult` and the request/response shapes.
+`frontend/src/api.ts` is a hand-written TypeScript mirror of it, and the MATLAB
+functions in `matlab/` are meant to return the same fields. A change to the
+contract has to land in all of them, which is why it is frozen.
+
+**Per-eye then per-patient.** `pipeline.analyze_eye` runs one image through
+the services and always returns through `fusion.gate`, which strips any
+prediction from an ungradable eye. `pipeline.run_screening` then calls
+`fusion.fuse`, where the worse eye drives grade, referral and priority.
+
+**Which image each stage sees matters.** Enhancement (CLAHE) output is used
+for quality re-assessment, display and lesions — but the classifier and
+Grad-CAM read the image *as captured*, because the network never saw enhanced
+inputs and Grad-CAM must explain the prediction actually made. Don't "simplify"
+this into one working image.
+
+**Classifier falls back to a stub.** `services/classifier.py` loads
+`matlab/models/dr_effnetb0_ordinal.onnx` plus `model_card.json`; if either is
+missing it reports `stub-v0` as model and threshold version. Grade cut points
+come from `model_card.json`, never hardcoded. The model is EfficientNet-B0 with
+an ordinal regression head (one continuous score, four cut points); preprocessing
+must use OpenCV exactly as training did — a PIL reimplementation shifted outputs
+by more than a grade boundary (see `requirements.txt` comments).
+
+**Calibration.** `referral_probability` is Platt-scaled from the raw ordinal
+score and is the only true probability in the result; `probabilities` is a
+display distribution derived from that one scalar. Calibration constants come
+from `experiments/calibration/calibration.json` via `scripts/fit_calibration.py`.
+
+**Grad-CAM without gradients.** `services/explain.py` promotes the last feature
+map to a graph output on an in-memory copy of the ONNX model and uses the linear
+head's weights, so it needs the `onnx` package, not a training framework.
+
+**Persistence.** SQLite via `backend/app/db.py`; the schema is created at import
+time of `main.py` (not in a startup hook) so `TestClient` sees it. Generated
+images go to `local-data/assets/` and are served from `/assets/{filename}`.
+
+**Frontend.** React 19 + Vite, no router: the tab and case id live in the URL
+hash (`src/lib/route.ts`: `#/screen`, `#/queue/<id>`, `#/sim`). API base is
+`VITE_API_BASE`, defaulting to `http://localhost:8000`; backend CORS only allows
+`localhost:5173`. One component per file with its CSS beside it; design tokens
+in `src/styles/tokens.css`.
+
+**Experiments are evidence, not code paths.** `scripts/` produce the records in
+`experiments/` (validation on IDRiD, calibration, failures by severity,
+ablation). Every metric in the README and on slides is read from those files or
+`matlab/models/model_card.json`. APTOS cross-validation and IDRiD external
+results are always reported separately, never merged.
+
+## Git
+
+Branch per task (`frontend/...`, `backend/...`, `ai/...`, `docs/...`), PR into
+`main`, squash merge. Commit messages are `<Action> <what changed>`.
