@@ -85,8 +85,13 @@ class Scenario:
     #: and it is the parameter that decides whether the programme is feasible.
     doctor_review_hours_per_day: float = 2.0
     #: Share of screened diabetics who truly have referable DR. An input, not a
-    #: measurement: it varies by district and must be sourced for any claim.
-    referable_prevalence: float = 0.10
+    #: measurement of ours. Default: India's National Diabetes and DR Survey
+    #: 2015-19 (Vashist et al., Indian J Ophthalmol 2021;69(11):3087-94,
+    #: doi:10.4103/ijo.IJO_1310_21), Table 4, persons with diabetes aged 50+:
+    #: retinopathy beyond mild, R2 2.6% + R3 1.9% + R4 0.6% = 5.1% (Scottish
+    #: grading, indirect ophthalmoscopy). Reading R2-R4 as ICDR grade 2+ is our
+    #: approximation, not the authors', and maculopathy is not added.
+    referable_prevalence: float = 0.051
 
 
 def _take(q: deque, n: int) -> list[tuple[int, int]]:
@@ -263,7 +268,7 @@ DEFAULT_SCENARIOS = [
              doctors=12, bandwidth_mbps=5.0, health_centres=40, screening_stations=40),
     # The stress case: more patients, two specialists giving an hour a day to
     # slower, fuller reads. It exists to show the bottleneck moving.
-    Scenario("D: 150k patients, 2 doctors at 1 h/day, 2-min reads",
-             patients_per_year=150_000, doctors=2, doctor_review_hours_per_day=1.0,
+    Scenario("D: 200k patients, 2 doctors at 1 h/day, 2-min reads",
+             patients_per_year=200_000, doctors=2, doctor_review_hours_per_day=1.0,
              doctor_review_sec=120.0),
 ]

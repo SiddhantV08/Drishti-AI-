@@ -66,9 +66,10 @@ export function SimulationTable() {
         {op.source}).
       </p>
       <p className="sim-note">
-        Assumed, not measured: {pct(rows[0].config.referable_prevalence)} of screened patients
-        have referable DR, and every staffing, bandwidth and timing figure in the scenario
-        name. Missed cases follow from the measured sensitivity on an external test set,
+        Not measured by this project: {(rows[0].config.referable_prevalence * 100).toFixed(1)}%
+        of screened patients have referable DR (India National DR Survey 2015-19, people with
+        diabetes aged 50+, retinopathy beyond mild; mapped approximately to grade 2+). Every
+        staffing, bandwidth and timing figure in the scenario name is assumed. Missed cases follow from the measured sensitivity on an external test set,
         not from field data.
       </p>
     </div>
