@@ -1,0 +1,174 @@
+{
+  "dataset": "Messidor-2, Google adjudicated grades (3 retina specialists)",
+  "role": "external - never used for training, tuning or selection",
+  "source": {
+    "images": "ADCIS (Messidor-2 download)",
+    "grades": "kaggle: google-brain/messidor2-dr-grades (CC0)"
+  },
+  "model_version": "dr-effnetb0-ordinal-v1",
+  "threshold_version": "referable-grade2-t1.298",
+  "card_sha256": "c2712a33ce5d51189bda92e4427d5af01b70a7b92f5edc068579ed7cec61147e",
+  "preprocess_signature": [
+    [
+      125.727,
+      107.834,
+      132.194,
+      134.234,
+      135.003,
+      132.845,
+      107.679,
+      125.703
+    ],
+    [
+      107.637,
+      151.855,
+      128.875,
+      128.155,
+      128.415,
+      128.05,
+      151.962,
+      107.525
+    ],
+    [
+      132.368,
+      128.667,
+      127.945,
+      128.202,
+      127.494,
+      127.952,
+      129.359,
+      131.972
+    ],
+    [
+      134.875,
+      128.097,
+      127.645,
+      128.191,
+      127.704,
+      127.389,
+      127.09,
+      134.765
+    ],
+    [
+      135.349,
+      127.65,
+      127.985,
+      128.259,
+      127.555,
+      128.959,
+      128.185,
+      135.396
+    ],
+    [
+      132.726,
+      128.531,
+      127.814,
+      128.431,
+      127.639,
+      128.225,
+      128.473,
+      132.325
+    ],
+    [
+      107.495,
+      151.622,
+      129.16,
+      128.333,
+      127.976,
+      128.739,
+      150.654,
+      107.827
+    ],
+    [
+      125.714,
+      107.669,
+      132.117,
+      135.114,
+      134.716,
+      132.189,
+      107.549,
+      125.69
+    ]
+  ],
+  "inference": "classifier.predict_dr - the same path the product runs",
+  "excluded_ungradable": 4,
+  "metrics": {
+    "n": 1744,
+    "qwk": 0.527482,
+    "confusion_matrix": [
+      [
+        489,
+        477,
+        51,
+        0,
+        0
+      ],
+      [
+        104,
+        153,
+        13,
+        0,
+        0
+      ],
+      [
+        42,
+        203,
+        98,
+        4,
+        0
+      ],
+      [
+        1,
+        11,
+        42,
+        20,
+        1
+      ],
+      [
+        0,
+        1,
+        16,
+        15,
+        3
+      ]
+    ],
+    "referable_prevalence": 0.262041,
+    "referable": {
+      "tp": 199,
+      "fp": 64,
+      "tn": 1223,
+      "fn": 258,
+      "sensitivity": 0.43544857768052514,
+      "specificity": 0.9502719502719502,
+      "roc_auc": 0.822111
+    }
+  },
+  "missed_referable_by_grade": {
+    "2": {
+      "label": "Moderate NPDR",
+      "n": 347,
+      "missed": 245
+    },
+    "3": {
+      "label": "Severe NPDR",
+      "n": 75,
+      "missed": 12
+    },
+    "4": {
+      "label": "Proliferative DR",
+      "n": 35,
+      "missed": 1
+    }
+  },
+  "quality_gate": {
+    "would_refuse": 2,
+    "of": 1744,
+    "note": "Observed, not applied, so the figures stay comparable."
+  },
+  "calibration_transfer": {
+    "ece": 0.069113,
+    "mean_predicted": 0.201554,
+    "actual_prevalence": 0.262041
+  },
+  "caveat": "External validation on a public dataset. Not clinical validation, and not a claim of performance in deployment."
+}
