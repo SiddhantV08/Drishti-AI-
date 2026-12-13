@@ -53,3 +53,4 @@ local-data/
 # and oof_predictions.npy are metrics, not weights, and are tracked.
 *.onnx
 *.pt
+.venv-*/
