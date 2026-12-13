@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { scenarios, type ScenarioResult } from "../api";
+import { scenarios, type MeanCI, type ScenarioResult } from "../api";
 import { pct } from "../lib/grade";
 import "./SimulationTable.css";
 
-/** District-scale deployment. Every figure comes from a run of the model in
- *  services/simulation.py - the source is printed underneath so nobody can
- *  mistake the analytical estimate for the Simulink/SimEvents result that will
- *  replace it. */
+const count = (v: MeanCI) => Math.round(v.mean).toLocaleString();
+const days = (v: MeanCI) => (v.mean < 0.5 ? "same day" : `${v.mean.toFixed(0)} d`);
+
+/** District-scale deployment. Every figure comes from a run of the stochastic
+ *  simulation in services/simulation.py. The model's operating point is read
+ *  from a validation record and printed as measured; prevalence and the
+ *  resource figures are scenario inputs and printed as assumed, so the two
+ *  can never be mistaken for each other. */
 export function SimulationTable() {
   const [rows, setRows] = useState<ScenarioResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,6 +24,8 @@ export function SimulationTable() {
   if (error) return <p className="queue-empty">{error}</p>;
   if (!rows?.length) return <p className="queue-empty">Running scenarios…</p>;
 
+  const op = rows[0].operating_point;
+
   return (
     <div className="sim">
       <table className="queue">
@@ -29,6 +35,9 @@ export function SimulationTable() {
             <th>Bottleneck</th>
             <th>Network</th>
             <th>Specialist</th>
+            <th>Wait for review (90th pct)</th>
+            <th>Referred / yr</th>
+            <th>Missed referable / yr</th>
             <th>Meets demand</th>
           </tr>
         </thead>
@@ -39,6 +48,9 @@ export function SimulationTable() {
               <td className="sim-bottleneck">{r.bottleneck}</td>
               <td className="readout">{pct(r.utilization.network)}</td>
               <td className="readout">{pct(r.utilization.doctor)}</td>
+              <td className="readout">{days(r.specialist_wait_days.p90)}</td>
+              <td className="readout">{count(r.per_year.referred)}</td>
+              <td className="readout">{count(r.per_year.missed_referable)}</td>
               <td>
                 <span className={`tag ${r.meets_demand ? "clear" : "urgent"}`}>
                   {r.meets_demand ? "yes" : "no"}
@@ -48,10 +60,16 @@ export function SimulationTable() {
           ))}
         </tbody>
       </table>
-      <p className="sim-source readout">source: {rows[0].source}</p>
+      <p className="sim-source readout">
+        source: {rows[0].source}. Measured: sensitivity {pct(op.sensitivity)}, specificity{" "}
+        {pct(op.specificity)}, gate refusals {(op.ungradable_rate * 100).toFixed(1)}% (
+        {op.source}).
+      </p>
       <p className="sim-note">
-        Replaced by the Simulink/SimEvents model. These figures come from a run,
-        never from an estimate typed in by hand.
+        Assumed, not measured: {pct(rows[0].config.referable_prevalence)} of screened patients
+        have referable DR, and every staffing, bandwidth and timing figure in the scenario
+        name. Missed cases follow from the measured sensitivity on an external test set,
+        not from field data.
       </p>
     </div>
   );

@@ -88,6 +88,11 @@ export interface QueueRow {
   review_status: string;
 }
 
+export interface MeanCI {
+  mean: number;
+  ci95: number;
+}
+
 export interface ScenarioResult {
   scenario: string;
   patients_per_day: number;
@@ -99,6 +104,16 @@ export interface ScenarioResult {
   doctor_utilization_without_ai: number;
   meets_demand: boolean;
   source: string;
+  replications: number;
+  operating_point: {
+    sensitivity: number;
+    specificity: number;
+    ungradable_rate: number;
+    source: string;
+  };
+  config: { referable_prevalence: number; doctor_review_sec: number } & Record<string, unknown>;
+  specialist_wait_days: { median: MeanCI; p90: MeanCI };
+  per_year: Record<"screened" | "referred" | "false_referrals" | "missed_referable" | "recaptures", MeanCI>;
 }
 
 export const assetUrl = (path: string | null) => (path ? `${BASE}${path}` : null);
