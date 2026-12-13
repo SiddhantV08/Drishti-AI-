@@ -1,4 +1,5 @@
 import { assetUrl, type EyeResult } from "../api";
+import { EvidenceOverlay } from "./EvidenceOverlay";
 import { LesionEvidence } from "./LesionEvidence";
 import { QualityGauges } from "./QualityGauges";
 import "./EyePanel.css";
@@ -13,7 +14,6 @@ import "./EyePanel.css";
  */
 export function EyePanel({ eye }: { eye: EyeResult }) {
   const enhanced = eye.quality.enhancement_applied;
-  const masks = eye.lesions.filter((l) => l.mask_url);
 
   return (
     <section className="eye">
@@ -41,21 +41,7 @@ export function EyePanel({ eye }: { eye: EyeResult }) {
               </figcaption>
             </figure>
           )}
-          {masks.length > 0 && (
-            <figure>
-              {/* Masks are full-size transparent PNGs aligned to the photograph,
-                  so they stack over it without any rescaling. */}
-              <div className="eye-overlay">
-                <img src={assetUrl(eye.image_url)!} alt={`${eye.eye} fundus photograph with detected lesions`} />
-                {masks.map((l) => (
-                  <img key={l.type} src={assetUrl(l.mask_url)!} alt="" aria-hidden="true" />
-                ))}
-              </div>
-              <figcaption>
-                Lesion detector output, coloured by type. Not a clinical diagnosis.
-              </figcaption>
-            </figure>
-          )}
+          <EvidenceOverlay eye={eye} />
         </div>
       )}
 

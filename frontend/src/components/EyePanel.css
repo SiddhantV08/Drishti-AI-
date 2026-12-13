@@ -20,16 +20,6 @@
   border-radius: var(--radius);
   background: #000;
 }
-/* Mask layers sit exactly on the photograph beneath them. */
-.eye-overlay { position: relative; }
-.eye-overlay img + img {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  background: transparent;
-  border: 0;
-}
-
 .eye-figures figcaption {
   font-size: var(--t-xs);
   color: var(--faint);

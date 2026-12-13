@@ -3,7 +3,7 @@
 This is the module that enforces the order of operations the PS requires:
 
     quality -> (enhance borderline) -> gate -> grade -> calibrate
-            -> lesions -> Grad-CAM -> fuse
+            -> lesions + anatomy -> Grad-CAM -> fuse
 
 Swapping a stub for a real implementation means editing one import here. That
 is the whole point of the day-one skeleton: the demo never breaks while the
@@ -22,7 +22,7 @@ from ..contract import (
     QualityStatus,
     ScreeningRequest,
 )
-from . import classifier, enhancement, explain, fusion, lesions, quality
+from . import anatomy, classifier, enhancement, explain, fusion, lesions, quality
 
 ASSET_DIR = Path(__file__).resolve().parents[2] / "local-data" / "assets"
 
@@ -82,6 +82,11 @@ def analyze_eye(img: Image.Image, eye: Eye, screening_id: str) -> EyeResult:
         img, result.grade,
         save=lambda mask, name: _save(mask, screening_id, f"{eye.value}_{name}"),
     )
+    anatomy_maps = anatomy.segment_anatomy(
+        img, save=lambda mask, name: _save(mask, screening_id, f"{eye.value}_{name}"),
+    )
+    result.vessel_url = anatomy_maps["vessel_url"]
+    result.optic_disc_url = anatomy_maps["optic_disc_url"]
 
     # Grad-CAM has to run on the image the classifier actually read, or the
     # attention map explains a prediction that was never made.

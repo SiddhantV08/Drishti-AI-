@@ -122,6 +122,12 @@ class EyeResult(BaseModel):
     overlay_url: str | None = None
     image_url: str | None = None
 
+    #: Anatomy, for orientation rather than diagnosis: full-size transparent
+    #: PNGs aligned to `image_url`. Optional (added 2026-12-13), so results
+    #: stored before then still load.
+    vessel_url: str | None = None
+    optic_disc_url: str | None = None
+
     model_version: str
     threshold_version: str
 

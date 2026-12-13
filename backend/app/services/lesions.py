@@ -65,6 +65,12 @@ def is_available() -> bool:
     return _load()[0] is not None
 
 
+#: The last image's maps. The anatomy service reads the optic-disc channel of
+#: the same pass; holding the image itself (not its id) means a later image can
+#: never be mistaken for it.
+_last: tuple[Image.Image, tuple] | None = None
+
+
 def probability_maps(img: Image.Image) -> tuple[np.ndarray, tuple[int, int, int, int]]:
     """Sigmoid maps (5, h, w) at working resolution, and the retina crop box.
 
@@ -72,6 +78,14 @@ def probability_maps(img: Image.Image) -> tuple[np.ndarray, tuple[int, int, int,
     crop to the retina, scale the longer side to the card's working size with
     INTER_AREA, ImageNet normalisation, pad to a multiple of 32.
     """
+    global _last
+    if _last is not None and _last[0] is img:
+        return _last[1]
+    _last = (img, _maps(img))
+    return _last[1]
+
+
+def _maps(img: Image.Image) -> tuple[np.ndarray, tuple[int, int, int, int]]:
     session, card = _load()
     arr = np.asarray(img.convert("RGB"))
     box = retina_bbox(arr) or (0, arr.shape[0], 0, arr.shape[1])

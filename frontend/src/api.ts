@@ -52,6 +52,9 @@ export interface EyeResult {
   lesions: Lesion[];
   gradcam_url: string | null;
   image_url: string | null;
+  /** Absent on results stored before 2026-12-13. */
+  vessel_url?: string | null;
+  optic_disc_url?: string | null;
   model_version: string;
   threshold_version: string;
   recapture_required: boolean;
