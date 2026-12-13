@@ -49,7 +49,8 @@ ROOT = Path(__file__).resolve().parents[2]
 IDRID = ROOT / "local-data" / "idrid" / "A.%20Segmentation" / "A. Segmentation"
 DDR = ROOT / "local-data" / "ddr-lesions" / "lesion_segmentation"
 CACHE = ROOT / "local-data" / "lesion-cache"
-OUT = ROOT / "local-data" / "lesion-run"
+#: Overridable so a second run never overwrites the first.
+OUT = Path(os.environ.get("LESION_OUT", ROOT / "local-data" / "lesion-run"))
 
 CLASSES = ["microaneurysm", "hemorrhage", "hard_exudate", "soft_exudate", "optic_disc"]
 IDRID_DIRS = ["1. Microaneurysms", "2. Haemorrhages", "3. Hard Exudates", "4. Soft Exudates",
@@ -256,9 +257,14 @@ def loss_fn(logits, target, known):
     p = torch.sigmoid(logits)
     inter = (p * target * k).sum(dim=(0, 2, 3))
     denom = ((p + target) * k).sum(dim=(0, 2, 3))
-    present = known.sum(0) > 0
+    # Dice only where the batch holds positives of that class. On an empty
+    # target, soft Dice is minimised by predicting nothing anywhere, so for a
+    # rare class (soft exudates: 137 of 437 training images) most batches
+    # pushed the channel towards silence - run 1 lost soft exudates mid-run
+    # (valid AUPR 0.49 -> 0.02). BCE still covers the negatives.
+    present = (target * k).sum(dim=(0, 2, 3)) > 0
     dice = 1 - (2 * inter + 1) / (denom + 1)
-    return bce + dice[present].mean()
+    return bce + (dice[present].mean() if present.any() else 0.0)
 
 
 # --- Evaluation -------------------------------------------------------------------
