@@ -35,9 +35,21 @@ class QualityStatus(str, Enum):
 
 
 class LesionType(str, Enum):
+    """The four classes IDRiD and DDR annotate at pixel level, plus NV.
+
+    Hard and soft exudates are separate findings - lipid deposits against
+    cotton-wool spots of retinal ischaemia - so they are separate classes, not
+    one "exudate". (Changed 2026-12-13, before any detector emitted lesions,
+    so no stored result used the old single "exudate" value.)
+
+    Neovascularization stays in the vocabulary but nothing emits it: no public
+    pixel-level NV masks exist, so it is out of scope, said explicitly.
+    """
+
     MICROANEURYSM = "microaneurysm"
     HEMORRHAGE = "hemorrhage"
-    EXUDATE = "exudate"
+    HARD_EXUDATE = "hard_exudate"
+    SOFT_EXUDATE = "soft_exudate"
     NEOVASCULARIZATION = "neovascularization"
 
 

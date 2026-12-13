@@ -21,7 +21,8 @@ from PIL import Image
 from ..contract import Lesion, LesionType
 
 #: Lesion classes we can actually support with available annotated data (IDRiD).
-SUPPORTED = [LesionType.MICROANEURYSM, LesionType.HEMORRHAGE, LesionType.EXUDATE]
+SUPPORTED = [LesionType.MICROANEURYSM, LesionType.HEMORRHAGE,
+             LesionType.HARD_EXUDATE, LesionType.SOFT_EXUDATE]
 
 
 def segment_lesions(img: Image.Image, grade: int | None) -> list[Lesion]:

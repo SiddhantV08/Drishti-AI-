@@ -106,7 +106,8 @@ def _summarize(result: PatientResult, worst: EyeResult) -> str:
         parts.append("Non-referable at this screening. Routine follow-up.")
 
     if worst.lesions:
-        found = ", ".join(sorted({l.type.value for l in worst.lesions if l.count > 0}))
+        found = ", ".join(sorted({l.type.value.replace("_", " ") for l in worst.lesions
+                                  if l.count > 0}))
         if found:
             parts.append(f"Detected evidence: {found}.")
 

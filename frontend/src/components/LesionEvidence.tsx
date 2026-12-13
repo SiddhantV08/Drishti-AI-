@@ -1,5 +1,13 @@
-import type { Lesion } from "../api";
+import type { Lesion, LesionType } from "../api";
 import "./LesionEvidence.css";
+
+const LABELS: Record<LesionType, string> = {
+  microaneurysm: "Microaneurysms",
+  hemorrhage: "Haemorrhages",
+  hard_exudate: "Hard exudates",
+  soft_exudate: "Soft exudates (cotton-wool spots)",
+  neovascularization: "Neovascularization",
+};
 
 /**
  * Per-class lesion counts.
@@ -20,7 +28,7 @@ export function LesionEvidence({ lesions }: { lesions: Lesion[] }) {
         <tbody>
           {lesions.map((l) => (
             <tr key={l.type}>
-              <td className="lesions-type">{l.type}</td>
+              <td className="lesions-type">{LABELS[l.type]}</td>
               <td className="readout lesions-count">{l.count}</td>
             </tr>
           ))}

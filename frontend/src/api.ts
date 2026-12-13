@@ -22,8 +22,17 @@ export interface QualityReport {
   enhancement_applied: boolean;
 }
 
+/** Mirrors contract.LesionType. Nothing emits neovascularization: no public
+ *  pixel-level NV masks exist, so it is out of scope. */
+export type LesionType =
+  | "microaneurysm"
+  | "hemorrhage"
+  | "hard_exudate"
+  | "soft_exudate"
+  | "neovascularization";
+
 export interface Lesion {
-  type: string;
+  type: LesionType;
   count: number;
   area_px: number;
   mask_url: string | null;
