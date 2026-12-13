@@ -1,8 +1,15 @@
 """DR severity grading - PS requirement 3.
 
-EfficientNet-B0 with an ordinal regression head, trained on APTOS 2019 (5-fold,
-QWK 0.902, referable sensitivity 95.5% at 91.5% specificity) and exported to
-ONNX. The network is not in git; fetch it with
+Two networks, one contract. Both emit a single ordinal severity score that the
+card's cut points turn into a grade.
+
+  * v1: EfficientNet-B0, APTOS 2019 only (5-fold, QWK 0.902, referable
+    sensitivity 95.5% at 91.5% specificity).
+  * v2: five EfficientNet-B3 folds averaged over each image and its mirror,
+    APTOS + DDR, operating point fitted on DDR valid. Used whenever its weights
+    and its fitted card are both present; metrics are in its card.
+
+Neither network is in git; fetch v1 with
 
     gh release download model-v1 --dir matlab/models
 
@@ -26,12 +33,27 @@ from ..contract import GRADE_LABELS, REFERABLE_FROM_GRADE
 
 ROOT = Path(__file__).resolve().parents[3]
 MODEL_DIR = ROOT / "matlab" / "models"
-MODEL_PATH = MODEL_DIR / "dr_effnetb0_ordinal.onnx"
-CARD_PATH = MODEL_DIR / "model_card.json"
 CALIBRATION_PATH = ROOT / "experiments" / "calibration" / "calibration.json"
 
-#: Training resolution. Baked into the exported graph's spatial dimensions.
-SIZE = 456
+#: v1: EfficientNet-B0, APTOS only. Its card sits beside the weights.
+V1_MODEL = MODEL_DIR / "dr_effnetb0_ordinal.onnx"
+V1_CARD = MODEL_DIR / "model_card.json"
+#: v2: five EfficientNet-B3 folds averaged over each image and its mirror,
+#: APTOS + DDR (experiments/classification_v2). Its card is written by
+#: scripts/fit_v2_operating_point.py and carries the calibration too.
+V2_MODEL = MODEL_DIR / "dr_effnetb3_ordinal_ens5.onnx"
+V2_CARD = ROOT / "experiments" / "classification_v2" / "model_card.json"
+
+#: v2 ships only when both its weights and its fitted card are present. Weights
+#: without a card have no cut points; a card without weights describes nothing.
+IS_V2 = V2_MODEL.exists() and V2_CARD.exists()
+MODEL_PATH = V2_MODEL if IS_V2 else V1_MODEL
+CARD_PATH = V2_CARD if IS_V2 else V1_CARD
+_CARD = json.loads(CARD_PATH.read_text()) if CARD_PATH.exists() else {}
+
+#: Training resolution, baked into the exported graph's spatial dimensions.
+#: Read from the card: v1 trained at 456, v2 at 512.
+SIZE = int(_CARD.get("image_size", 456))
 
 STUB_VERSION = "stub-v0"
 
@@ -55,7 +77,8 @@ def _versions() -> tuple[str, str]:
     loaded = _loaded()
     if loaded is None:
         return STUB_VERSION, STUB_VERSION
-    return "dr-effnetb0-ordinal-v1", f"referable-grade2-t{loaded[1][1]:.3f}"
+    name = "dr-effnetb3-ordinal-ens5-v2" if IS_V2 else "dr-effnetb0-ordinal-v1"
+    return name, f"referable-grade2-t{loaded[1][1]:.3f}"
 
 
 MODEL_VERSION, THRESHOLD_VERSION = _versions()
@@ -210,14 +233,26 @@ def predict_dr(img: Image.Image) -> dict:
 #: and a consequence of `grade_likelihood` being a fixed-spread softmax rather
 #: than a learned posterior. Re-run that script rather than editing this by hand;
 #: `test_calibration.py` pins the two together.
-TEMPERATURE = 0.949349
+V1_TEMPERATURE = 0.949349
 
 #: Platt scaling of the ordinal severity score onto P(referable), from the same
 #: run: `sigmoid(PLATT_A * raw + PLATT_B)`. Measured ECE 0.018 (5-fold CV),
 #: Brier 0.051. Unlike `grade_likelihood` this *is* a posterior, which is why it
 #: is the only number in the system allowed to be called a probability.
-PLATT_A = 3.679671
-PLATT_B = -5.087479
+V1_PLATT_A = 3.679671
+V1_PLATT_B = -5.087479
+
+#: The active model's constants. v2's are fitted on the ensemble's own scores
+#: for DDR valid and live in its card, so they cannot drift from the weights
+#: they describe; v1's stay above, pinned by test_calibration.py.
+#: No fallback for v2: v1's constants applied to v2's scores would be a wrong
+#: probability with nothing to show it, so a card without calibration fails here.
+if IS_V2:
+    TEMPERATURE = float(_CARD["calibration"]["temperature"])
+    PLATT_A = float(_CARD["calibration"]["platt_a"])
+    PLATT_B = float(_CARD["calibration"]["platt_b"])
+else:
+    TEMPERATURE, PLATT_A, PLATT_B = V1_TEMPERATURE, V1_PLATT_A, V1_PLATT_B
 
 #: Whether anything downstream may describe this output as calibrated. Derived
 #: rather than asserted: `calibrated` was previously set True on every result
