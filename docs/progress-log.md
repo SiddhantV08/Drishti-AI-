@@ -97,3 +97,38 @@ at the bottom. Numbers here are copied from the records named beside them.
   autotuning, mixed precision) to find which one breaks, instead of guessing
   and burning another 25-minute warm-up per try. Quota used so far: ~30 min of
   30 h.
+- **Found the cause:** on Kaggle's two-GPU machine, training with the
+  "channels-last" memory layout crashes inside cuDNN, whether or not cuDNN's
+  autotuner is on. Standard layout + autotuner off runs cleanly at 0.44 s per
+  32-image step (~73 images/s). Neither setting changes what the model learns -
+  only how the GPU arranges the work.
+- **Fixed and restarted** (Kaggle version 5, pushed 16:11). Expected: ~25 min
+  preparing images, then ~3 h for the five folds - well inside the 12 h limit.
+
+### Lesion training - validation checks so far (DDR valid, pixel AUPR)
+| Step | Microaneurysms | Haemorrhages | Hard exudates | Soft exudates |
+|---|---|---|---|---|
+| 1,000 | 0.000 | 0.338 | 0.210 | 0.335 |
+| 2,000 | 0.049 | 0.443 | 0.461 | 0.394 |
+| 3,000 | 0.295 | 0.595 | 0.595 | 0.526 |
+| 4,000 | 0.318 | 0.569 | 0.572 | 0.516 |
+| 5,000 | 0.334 | 0.567 | 0.620 | 0.494 |
+
+### Phase 3 - vessel segmentation (prepared, waiting for the GPU)
+- **Dataset: FIVES** (800 expert-annotated photos at 2048 px, 200 each of
+  normal / diabetic retinopathy / glaucoma / AMD, licence CC BY 4.0). Copy
+  verified: archive intact, all 800 image-mask pairs present.
+- **Split fixed before training:** 538 train, 60 "select" (15 per disease
+  group, fixed seed) for picking the checkpoint and threshold, and the official
+  200 test images locked until the end.
+- **Caught two data problems with a 4-image dry run** before any real training:
+  - 11 masks are stored with a transparency layer, and my first reader
+    mistook that layer for "vessel everywhere". *Fix:* read masks as
+    greyscale. (My bug, not the data's.)
+  - 2 training masks (`447_G`, `448_G`) are genuinely empty - every retina
+    photo has vessels, so these labels are broken. *Fix:* left out of
+    training, written down in the script. Test images are used as published.
+- **Evaluation** (`experiments/vessels/evaluate_vessels.py`): Dice,
+  sensitivity, specificity, accuracy and ROC AUC on the 200 test images at full
+  2048 px, inside the retina only (counting the black border as "correctly not
+  vessel" would inflate the scores), overall and per disease group.

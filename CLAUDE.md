@@ -77,10 +77,16 @@ prediction from an ungradable eye. `pipeline.run_screening` then calls
 `fusion.fuse`, where the worse eye drives grade, referral and priority.
 
 **Which image each stage sees matters.** Enhancement (CLAHE) output is used
-for quality re-assessment, display and lesions — but the classifier and
-Grad-CAM read the image *as captured*, because the network never saw enhanced
-inputs and Grad-CAM must explain the prediction actually made. Don't "simplify"
-this into one working image.
+for quality re-assessment and display — but the classifier, Grad-CAM and the
+lesion network read the image *as captured*, because neither network saw
+enhanced inputs and Grad-CAM must explain the prediction actually made. Don't
+"simplify" this into one working image.
+
+**Lesions.** `services/lesions.py` runs a U-Net (`matlab/models/lesions_unet_b3.onnx`,
+thresholds in `experiments/lesions/lesion_card.json`) and returns nothing when
+either is missing. It must preprocess exactly as `experiments/lesions/train_lesions.py`
+does; `tests/test_lesions.py` checks that against a reference map recorded at
+training time.
 
 **Classifier falls back to a stub.** `services/classifier.py` loads
 `matlab/models/dr_effnetb0_ordinal.onnx` plus `model_card.json`; if either is
