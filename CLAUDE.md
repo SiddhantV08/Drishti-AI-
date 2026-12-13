@@ -18,11 +18,18 @@ Windows notes:
   crashes the import. Don't remove it.
 - The fetch scripts call `uvx`; `uv` is installed into the venv, so put
   `.venv/Scripts` on `PATH` before running them.
-- `test_external_validation_used_the_shipped_preprocessing` fails on x86: the
-  IDRiD record was produced on Apple Silicon, and `cv2.GaussianBlur` differs
-  slightly across CPUs. Model outputs still match the recorded out-of-fold
-  predictions to 0.025. Re-running `scripts/validate_idrid.py` here resolves it;
-  loosening the tolerance does not.
+- `cv2.GaussianBlur` differs slightly between Apple Silicon and x86, so the
+  preprocessing fingerprint in a validation record is machine-specific. The
+  IDRiD record was regenerated on x86 (2026-12-13); every metric reproduced
+  exactly, only the fingerprint moved. If it fails on another machine,
+  re-run the validation there; don't loosen the tolerance.
+- Training (PyTorch, CUDA) uses a separate `.venv-train`, kept out of the app
+  environment.
+
+v2 grader: `experiments/classification_v2/README.md`. The app uses v2 only
+when both `matlab/models/dr_effnetb3_ordinal_ens5.onnx` and
+`experiments/classification_v2/model_card.json` exist; otherwise v1.
+Validation records are per model (`idrid.json` / `idrid_v2.json`, ...).
 
 ```bash
 # setup

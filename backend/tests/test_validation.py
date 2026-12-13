@@ -16,17 +16,21 @@ import pytest
 
 from app.services import classifier
 
-RECORD = classifier.ROOT / "experiments" / "validation" / "idrid.json"
+#: The record for the model the product is running. Switching to v2 without
+#: re-running scripts/validate_idrid.py fails here: the file does not exist yet.
+RECORD = classifier.ROOT / "experiments" / "validation" / (
+    "idrid_v2.json" if classifier.IS_V2 else "idrid.json")
 
 def test_external_result_names_its_dataset_and_stays_separate_from_aptos():
-    """APTOS and IDRiD are two numbers, never one. The model card holds the
-    cross-validated APTOS figure; this file holds the external one."""
+    """IDRiD and the training-side figures are separate numbers, never one. The
+    model card holds the in-distribution figure; this file holds the external one."""
     record = json.loads(RECORD.read_text())
     card = json.loads(classifier.CARD_PATH.read_text())
+    card_qwk = card["qwk"] if "qwk" in card else card["fitted_on"]["metrics"]["qwk"]
 
     assert "IDRiD" in record["dataset"]
     assert record["trained_on"] != record["dataset"]
-    assert record["splits"]["all"]["qwk"] != card["qwk"]
+    assert record["splits"]["all"]["qwk"] != card_qwk
 
 
 def test_external_validation_covers_the_official_split():

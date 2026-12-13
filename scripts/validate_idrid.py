@@ -44,6 +44,8 @@ IDRID = ROOT / "local-data" / "idrid" / "B.%20Disease%20Grading" / "B. Disease G
 IMAGES = IDRID / "1. Original Images"
 TRUTH = IDRID / "2. Groundtruths"
 OUT_DIR = ROOT / "experiments" / "validation"
+#: One record per model, so validating v2 never overwrites v1's figure.
+RECORD_NAME = "idrid_v2.json" if classifier.IS_V2 else "idrid.json"
 
 SPLITS = {
     "train": ("a. Training Set", "a. IDRiD_Disease Grading_Training Labels.csv"),
@@ -206,7 +208,7 @@ def main() -> None:
 
     record = {
         "dataset": "IDRiD Disease Grading (Indian Diabetic Retinopathy Image Dataset)",
-        "trained_on": "APTOS 2019",
+        "trained_on": "APTOS 2019 + DDR train" if classifier.IS_V2 else "APTOS 2019",
         "source": "kaggle: aaryapatel98/indian-diabetic-retinopathy-image-dataset",
         "licence": "CC BY 4.0",
         "model_version": classifier.MODEL_VERSION,
@@ -228,7 +230,7 @@ def main() -> None:
         "calibration_transfer": {
             "platt_a": classifier.PLATT_A,
             "platt_b": classifier.PLATT_B,
-            "fitted_on": "APTOS out-of-fold",
+            "fitted_on": "DDR valid, ensemble scores" if classifier.IS_V2 else "APTOS out-of-fold",
             "ece_on_idrid": round(ece(transferred, referable), 6),
             "mean_predicted": round(float(transferred.mean()), 6),
             "actual_prevalence": round(float(referable.mean()), 6),
@@ -247,7 +249,7 @@ def main() -> None:
     }
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / "idrid.json").write_text(json.dumps(record, indent=2) + "\n")
+    (OUT_DIR / RECORD_NAME).write_text(json.dumps(record, indent=2) + "\n")
 
     a = record["splits"]["all"]
     print(f"\n--- IDRiD, all {a['n']} graded images (none seen in training) ---")
@@ -265,7 +267,7 @@ def main() -> None:
     print(f"\nECE of APTOS calibration on IDRiD   {t['ece_on_idrid']:.4f}")
     print(f"mean predicted {t['mean_predicted']:.4f} vs actual {t['actual_prevalence']:.4f}")
     print(f"quality gate would refuse {gated}/{len(rows)}")
-    print(f"\nwrote {OUT_DIR / 'idrid.json'}")
+    print(f"\nwrote {OUT_DIR / RECORD_NAME}")
 
 
 if __name__ == "__main__":
