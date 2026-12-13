@@ -176,3 +176,33 @@ Claude Code stops background jobs when Windows runs out of RAM, and it did:
 vessel training -> vessel eval -> lesion run 2 (with the loss fix) -> pick the
 better lesion run on validation -> evaluate it on the locked tests -> wire both
 into the app. Closing Edge and other apps first gives training more headroom.
+
+## Dec 13, evening: resumed at 23:42
+
+- **23:42 Vessel training started** on the laptop GPU (FIVES, 8,000 steps,
+  ~50 min). First check at step 1,000: Dice 0.916 on the 60 held-out
+  selection images. The reportable number comes later, from the 200 test
+  images it never sees in training.
+- **Kaggle v2** was found *running* at 23:38 (it had been queued since 16:12).
+- **PDF report (Phase 5, done).** `GET /screening/{id}/report.pdf`, and a
+  "Download report (PDF)" button on the case view. *Why it is built from the
+  stored result and not re-run:* the PDF must say exactly what the screen said
+  when the health worker acted on it, even after a model upgrade. It carries
+  every guard the UI has: no grade on an ungradable eye, lesion counts labelled
+  detector output, Grad-CAM labelled influence, neovascularization "not
+  assessed", the disclaimer and model versions always printed. A probability
+  under 1% prints as "below 1%", not "0%", since the calibration never claims
+  certainty.
+- **Deployment simulation (Phase 5, done).** The old module was one formula
+  with a typed-in 22% referral rate. It is now a seeded stochastic simulation
+  of a working year: random arrivals, capture stations, upload bandwidth, the
+  quality gate sending people back, the AI flagging with its **measured**
+  sensitivity/specificity (read from the Messidor-2 record), and specialists
+  clearing a queue with variable review times. 20 runs per scenario give
+  waiting times, backlogs, referrals and **missed referable cases per year**,
+  each with its spread. A stress scenario (D) shows the bottleneck moving to
+  the specialists. *What is assumed is printed as assumed:* 10% prevalence of
+  referable DR, and all staffing, bandwidth and timing figures. With v1's
+  measured 43.5% sensitivity the simulation misses ~5,650 referable patients a
+  year in a 100k programme - the plainest statement of why v2 matters. It
+  will update itself when a v2 Messidor-2 record exists.
