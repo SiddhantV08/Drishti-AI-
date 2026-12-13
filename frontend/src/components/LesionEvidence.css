@@ -5,3 +5,11 @@
 .lesions-type { text-transform: capitalize; }
 .lesions-count { text-align: right; }
 .lesions-caveat { font-size: var(--t-xs); color: var(--faint); }
+.lesions-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: var(--step);
+  vertical-align: middle;
+}

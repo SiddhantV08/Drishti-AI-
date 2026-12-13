@@ -76,7 +76,12 @@ def analyze_eye(img: Image.Image, eye: Eye, screening_id: str) -> EyeResult:
         prediction["raw_logit"]
     )
 
-    result.lesions = lesions.segment_lesions(working, result.grade)
+    # The lesion network, like the classifier, was trained on photographs as
+    # captured; CLAHE output is an input it has never seen.
+    result.lesions = lesions.segment_lesions(
+        img, result.grade,
+        save=lambda mask, name: _save(mask, screening_id, f"{eye.value}_{name}"),
+    )
 
     # Grad-CAM has to run on the image the classifier actually read, or the
     # attention map explains a prediction that was never made.

@@ -1,4 +1,5 @@
 import type { Lesion, LesionType } from "../api";
+import { LESION_COLOURS } from "../lib/lesionColours";
 import "./LesionEvidence.css";
 
 const LABELS: Record<LesionType, string> = {
@@ -28,14 +29,19 @@ export function LesionEvidence({ lesions }: { lesions: Lesion[] }) {
         <tbody>
           {lesions.map((l) => (
             <tr key={l.type}>
-              <td className="lesions-type">{LABELS[l.type]}</td>
+              <td className="lesions-type">
+                <span className="lesions-swatch" style={{ background: LESION_COLOURS[l.type] }} />
+                {LABELS[l.type]}
+              </td>
               <td className="readout lesions-count">{l.count}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="lesions-caveat">
-        Detector output. Not a clinically authoritative lesion count.
+        Detector output: connected regions the model marked, not a clinically
+        authoritative lesion count. Neovascularization is not detected - no
+        public pixel-level annotations exist to train it.
       </p>
     </div>
   );
