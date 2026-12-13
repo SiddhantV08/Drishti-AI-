@@ -154,8 +154,15 @@ export async function scenarios(): Promise<ScenarioResult[]> {
   return json(await fetch(`${BASE}/simulation/scenarios`));
 }
 
+/** Verbatim, cited guideline passages. The assistant never sets a grade. */
+export interface ClinicalAnswer {
+  answer: string;
+  citations: { title: string; source: string; snippet: string }[];
+  grounded_in_model_output: boolean;
+}
+
 export async function askClinical(question: string, screeningId?: string) {
-  return json<{ answer: string; citations: { title: string; source: string }[] }>(
+  return json<ClinicalAnswer>(
     await fetch(`${BASE}/clinical/ask`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

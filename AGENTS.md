@@ -50,7 +50,7 @@ the whole team.
 ```
 React (frontend/) → FastAPI (backend/) → SQLite
                           ├→ vision pipeline (MATLAB, ONNX net from Kaggle)
-                          └→ RAG (curated markdown + numpy cosine)
+                          └→ clinical assistant (guideline passages, BM25)
 services/simulation.py (stochastic, seeded) → dashboard
 ```
 
@@ -64,8 +64,9 @@ change. The demo must never break while intelligence is filled in behind it.
 
 ## Stubs
 
-`rag.py` is a stub. It is deterministic — the same input always yields the
-same result — so demo rehearsals reproduce.
+`rag.py` quotes verbatim, cited passages (BM25) from open-access Indian
+guidelines and generated model documentation; no language model writes the
+answer, and an uncovered question gets "no passage answers this".
 
 `lesions.py` and `anatomy.py` run real segmentation networks when their ONNX
 weights and cards are present, and return nothing at all when they are not. A
@@ -77,7 +78,7 @@ operating point from `experiments/validation/`; prevalence and resource figures
 are scenario inputs and are labelled as assumed wherever they appear.
 
 Real already: `quality.py`, `enhancement.py`, `fusion.py`, `classifier.py`,
-`explain.py`, `report.py`, `simulation.py`.
+`explain.py`, `report.py`, `simulation.py`, `rag.py`.
 
 ## Working here
 
