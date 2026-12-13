@@ -132,3 +132,47 @@ at the bottom. Numbers here are copied from the records named beside them.
   sensitivity, specificity, accuracy and ROC AUC on the 200 test images at full
   2048 px, inside the retina only (counting the black border as "correctly not
   vessel" would inflate the scores), overall and per disease group.
+
+### App wiring for anatomy (switches on when the models exist)
+- Results now carry optional `vessel_url` and `optic_disc_url`. Older saved
+  results still load.
+- `backend/app/services/anatomy.py`: vessels from the FIVES model; optic disc
+  from the lesion model's 5th output (its largest region - one eye, one disc).
+- The evidence view stacks the photo, vessels, disc outline and lesion masks,
+  each with an on/off checkbox (`EvidenceOverlay.tsx`).
+
+### Housekeeping
+- Disk fell to 11 GB free (image caches for training take ~11 GB). Deleted only
+  my own redundant downloads after checking every file in them was already
+  extracted at the right size: the FIVES zip, the DDR-lesion zip, and my
+  abandoned file-by-file DDR download. 14 GB free now. Your files untouched.
+- GPU jobs are chained so each starts the moment the last ends: lesion eval ->
+  vessel training -> vessel eval (`local-data/chain.log`).
+| 6,000 | 0.355 | 0.660 | 0.634 | **0.016** |
+| 7,000 | 0.349 | 0.673 | 0.659 | **0.061** |
+
+- **Soft exudates collapsed in run 1** while the others kept improving. Cause
+  (my loss function): the Dice part was applied even to batches with no soft
+  exudates in them, and on an empty target Dice rewards "predict nothing". A
+  rare class is absent from most batches, so it was pushed to silence.
+  *Fix:* Dice only for classes present in the batch (the standard remedy).
+- **Plan that keeps the tests clean:** run 1 finishes as a baseline; vessels
+  train next (GPU never idle); then lesion run 2 with the fix. The winner is
+  picked on **validation** scores, and only the winner is scored on the locked
+  test sets. Picking by test score would quietly turn the test into tuning.
+| 8,000 | 0.350 | 0.674 | 0.670 | 0.109 |
+
+### Stopped at ~17:05: PC ran critically low on memory
+Claude Code stops background jobs when Windows runs out of RAM, and it did:
+- **Lesion run 1** stopped at step 9,000 of 12,000. Its best checkpoint
+  (step 5,000, validation average 0.504) was already saved and is intact in
+  `local-data/lesion-run/lesions_best.pt`.
+- **The GPU chain** (vessels, then lesion run 2) had not started anything.
+- **The Kaggle watcher** stopped; the Kaggle run itself is unaffected.
+- Nothing is restarted automatically after this kind of stop - it waits for
+  you. Free RAM afterwards: 7.8 GB of 15.7.
+
+**To resume** (in this conversation, just say "resume"): the order is
+vessel training -> vessel eval -> lesion run 2 (with the loss fix) -> pick the
+better lesion run on validation -> evaluate it on the locked tests -> wire both
+into the app. Closing Edge and other apps first gives training more headroom.
