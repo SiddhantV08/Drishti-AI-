@@ -92,7 +92,11 @@ FILL = (128, 128, 128)
 torch.manual_seed(SEED)
 np.random.seed(SEED)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-torch.backends.cudnn.benchmark = True
+# Measured on Kaggle's T4 x2 with torch 2.11+cu130 (2026-12-13): DataParallel
+# with channels_last fails inside cuDNN (CUDNN_STATUS_EXECUTION_FAILED_CUDART),
+# with or without benchmark; cudnn.benchmark with DataParallel ran 6x slower.
+# Contiguous tensors with benchmark off: 0.44 s per 32-image step, no failure.
+torch.backends.cudnn.benchmark = False
 
 
 # --- Data -------------------------------------------------------------------
@@ -303,7 +307,7 @@ def train_fold(fold: int, tr: np.ndarray, va: np.ndarray, labels: np.ndarray,
         shutil.copy(resumed, f"{OUT}/v2_fold{fold}.pt")
         return model.to(DEVICE)
 
-    model = build_model().to(DEVICE).to(memory_format=torch.channels_last)
+    model = build_model().to(DEVICE)
     ema = timm.utils.ModelEmaV2(model, decay=EMA_DECAY)
     parallel = nn.DataParallel(model) if torch.cuda.device_count() > 1 else model
 
@@ -324,7 +328,7 @@ def train_fold(fold: int, tr: np.ndarray, va: np.ndarray, labels: np.ndarray,
         parallel.train()
         total = 0.0
         for x, y in train_dl:
-            x = x.to(DEVICE, non_blocking=True).to(memory_format=torch.channels_last)
+            x = x.to(DEVICE, non_blocking=True)
             y = y.to(DEVICE, non_blocking=True)
             opt.zero_grad(set_to_none=True)
             with torch.amp.autocast("cuda"):

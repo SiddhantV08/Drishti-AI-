@@ -85,3 +85,15 @@ at the bottom. Numbers here are copied from the records named beside them.
   - `backend/tests/test_lesions.py` checks the app reproduces the training
     code's output on a demo image. *Why:* a small preprocessing mismatch
     once moved v1's grades by more than a full grade without failing anything.
+
+### Kaggle v2 run crashed (not our code)
+- The run spent 25 min preparing 16,184 images, then failed on the first
+  training step: `cuDNN error: CUDNN_STATUS_EXECUTION_FAILED_CUDART`.
+- *Why it's not our logic:* the same code trained fine on this laptop. Kaggle
+  now ships PyTorch built for CUDA 13 (`torch 2.11.0+cu130`) on T4 GPUs, and
+  the failure is inside NVIDIA's GPU library.
+- *What I'm doing:* a 5-minute diagnostic on the same Kaggle machine that
+  tries each GPU setting separately (one GPU vs two, memory layout, cuDNN
+  autotuning, mixed precision) to find which one breaks, instead of guessing
+  and burning another 25-minute warm-up per try. Quota used so far: ~30 min of
+  30 h.
