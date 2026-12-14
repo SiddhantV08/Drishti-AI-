@@ -206,3 +206,28 @@ into the app. Closing Edge and other apps first gives training more headroom.
   measured 43.5% sensitivity the simulation misses ~5,650 referable patients a
   year in a 100k programme - the plainest statement of why v2 matters. It
   will update itself when a v2 Messidor-2 record exists.
+
+## Dec 14, early morning
+
+- **00:15-00:45 Clinical assistant (Phase 5, done).** Answers are sentences
+  quoted word for word from open-access Indian guideline papers (AIOS/VRSI
+  consensus 2021, operational guidelines 2020, national DR survey 2021; all
+  CC BY-NC-SA 4.0, fetched by `scripts/build_rag_library.py`, not committed)
+  and from model documentation generated from our own records. *Why no
+  language model:* the Claude API costs per question, and a quoting assistant
+  cannot invent medical advice. Off-topic questions get "no passage answers
+  this". "Ask the guidelines" panel added to the case view.
+- **Prevalence sourced:** the simulation now uses 5.1% (retinopathy beyond
+  mild, national survey Table 4) instead of a 10% placeholder; the mapping from
+  Scottish grades to grade 2+ is ours and labelled approximate.
+- **~00:30 Local jobs stopped again for low memory.** Vessel training reached
+  step 7,200 of 8,000; its best checkpoint (step 7,000, Dice 0.940 on held-out
+  images) is saved. Vessel evaluation and lesion run 2 have not run.
+- **Kaggle v2 died** at 2 h 12 min, in fold 2 of 5, with "Kernel died" and no
+  Python error - the machine ran out of RAM. Cause: each fold's data workers
+  stayed alive, each mapping the 12.7 GB image cache. Folds 0 and 1 had
+  finished (held-out QWK 0.873 and 0.868) and were saved.
+  *Fix:* workers no longer outlive an epoch, each fold is cleaned up before
+  the next, and every epoch logs RAM. The two finished folds were uploaded as
+  a **private** Kaggle dataset (`siddhantvooda/drishti-v2-folds`) so the
+  re-run (version 6, pushed 09:2x) trains only folds 2-4.
