@@ -49,6 +49,7 @@ as an extra input and run again. Any v2_fold{k}.pt found under /kaggle/input is
 loaded instead of retrained.
 """
 
+import gc
 import glob
 import json
 import math
@@ -288,7 +289,21 @@ def quick_qwk(raw: np.ndarray, true: np.ndarray) -> float:
 def loader(rows, labels, cache, train: bool) -> DataLoader:
     return DataLoader(Retinas(rows, labels, cache, train), batch_size=BATCH,
                       shuffle=train, drop_last=train, num_workers=WORKERS,
-                      pin_memory=True, persistent_workers=train and WORKERS > 0)
+                      # Not persistent: the first run died in fold 2 with no
+                      # Python error ("Kernel died") after two folds' workers,
+                      # each mapping the 12.7 GB cache, had been left alive.
+                      pin_memory=True, persistent_workers=False)
+
+
+def memory_line() -> str:
+    """Host memory at a glance, so an out-of-memory death shows in the log."""
+    try:
+        info = dict(l.split(":", 1) for l in open("/proc/meminfo"))
+        avail = int(info["MemAvailable"].split()[0]) / 2**20
+        total = int(info["MemTotal"].split()[0]) / 2**20
+        return f"  ram {total - avail:.1f}/{total:.0f} GB"
+    except OSError:
+        return ""
 
 
 def previous_checkpoint(fold: int) -> str | None:
@@ -347,10 +362,14 @@ def train_fold(fold: int, tr: np.ndarray, va: np.ndarray, labels: np.ndarray,
         # A learning curve, not a selection signal: nothing here picks an epoch.
         if (epoch + 1) % 3 == 0 or epoch + 1 == EPOCHS:
             line += f"  ema-qwk(even cuts) {quick_qwk(predict(ema.module, valid_dl), labels[va]):.3f}"
-        print(line, flush=True)
+        print(line + memory_line(), flush=True)
 
     torch.save(ema.module.state_dict(), f"{OUT}/v2_fold{fold}.pt")
-    return ema.module
+    member = ema.module
+    del train_dl, valid_dl, opt, sched, parallel, model, ema
+    gc.collect()
+    torch.cuda.empty_cache()
+    return member
 
 
 def export_onnx(ensemble: Ensemble) -> str:
