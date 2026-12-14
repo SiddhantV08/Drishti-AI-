@@ -189,6 +189,7 @@ def dice_at_best(model, paths) -> tuple[float, float]:
     """(best Dice, its threshold) over the selection split at working size."""
     grid = np.linspace(0.1, 0.9, 81)
     tp = np.zeros_like(grid); fp = np.zeros_like(grid); fn = np.zeros_like(grid)
+    was_training = model.training
     model.eval()
     for p in paths:
         item = load_item(p)
@@ -196,7 +197,10 @@ def dice_at_best(model, paths) -> tuple[float, float]:
         truth = item["mask"][::2, ::2].ravel().astype(bool)
         above = prob[None, :] >= grid[:, None]
         tp += (above & truth).sum(1); fp += (above & ~truth).sum(1); fn += (~above & truth).sum(1)
-    model.train()
+    # Restore the caller's mode. Forcing train() here once left an evaluation
+    # scoring the test set with BatchNorm in training mode, updating its
+    # running statistics from test images.
+    model.train(was_training)
     dice = 2 * tp / np.maximum(2 * tp + fp + fn, 1)
     k = int(np.argmax(dice))
     return float(dice[k]), round(float(grid[k]), 3)

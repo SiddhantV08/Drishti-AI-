@@ -123,6 +123,9 @@ def main() -> None:
     select = [T.cache_record(r) for r in T.records("select")]
     select_dice, threshold = T.dice_at_best(model, select)
     print(f"threshold {threshold} (select Dice {select_dice:.4f})", flush=True)
+    # Scoring in training mode would use batch statistics and rewrite the
+    # BatchNorm running stats from test images.
+    assert not model.training
 
     tests = T.records("test")
     overall = Tally(threshold)

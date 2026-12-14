@@ -305,6 +305,7 @@ def aupr(prob: np.ndarray, truth: np.ndarray) -> float | None:
 def evaluate(model: nn.Module, paths: list[Path]) -> dict:
     """Pooled pixel AUPR per class at working resolution (selection only;
     the reported test figures are computed at native resolution)."""
+    was_training = model.training
     model.eval()
     probs = {c: [] for c in range(5)}
     truths = {c: [] for c in range(5)}
@@ -317,7 +318,10 @@ def evaluate(model: nn.Module, paths: list[Path]) -> dict:
                 # minutes per evaluation and move the selection by nothing.
                 probs[c].append(pred[c, ::4, ::4].ravel())
                 truths[c].append(item["masks"][c, ::4, ::4].ravel().astype(bool))
-    model.train()
+    # Restore the caller's mode. Forcing train() here once left an evaluation
+    # scoring the test set with BatchNorm in training mode, updating its
+    # running statistics from test images.
+    model.train(was_training)
     return {CLASSES[c]: aupr(np.concatenate(probs[c]), np.concatenate(truths[c]))
             for c in range(5) if probs[c]}
 

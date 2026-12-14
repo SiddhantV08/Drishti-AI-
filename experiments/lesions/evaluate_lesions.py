@@ -190,6 +190,9 @@ def main() -> None:
     valid = [T.cache_record(r) for r in T.ddr_records("valid")]
     thresholds = fit_thresholds(model, valid)
     print("thresholds (DDR valid):", json.dumps(thresholds, indent=1))
+    # Scoring in training mode would use batch statistics and rewrite the
+    # BatchNorm running stats from test images.
+    assert not model.training
 
     tests = {"idrid_test": T.idrid_records("test"), "ddr_test": T.ddr_records("test")}
     results = {name: score_test(model, name, recs, thresholds) for name, recs in tests.items()}
