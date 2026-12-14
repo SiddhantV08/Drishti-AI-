@@ -31,6 +31,16 @@ VESSEL_CARD = ROOT / "experiments" / "vessels" / "vessel_card.json"
 #: decision point is used (experiments/lesions/evaluate_lesions.py).
 OPTIC_DISC_CHANNEL = 4
 OPTIC_DISC_THRESHOLD = 0.5
+#: What a disc region must look like to be shown. The disc channel learned
+#: from IDRiD's 54 training masks alone (one camera), and on photographs far
+#: from that colour it can also fire across ordinary retina. On all 81 IDRiD
+#: masks a disc covers 1.3-3.1% of the retina's bounding box, fills 73-83% of
+#: its own box and has a width/height ratio of 0.70-1.08; these bounds are
+#: generous around that, for other cameras' framing. No plausible region means
+#: no disc is drawn, never the wrong one.
+DISC_AREA_FRACTION = (0.005, 0.06)
+DISC_MIN_FILL = 0.6
+DISC_ASPECT = (0.6, 1.6)
 
 VESSEL_RGBA = (0, 199, 190, 170)
 DISC_RGBA = (255, 255, 255, 230)
@@ -88,16 +98,24 @@ def _overlay(mask: np.ndarray, shape: tuple[int, int], box, rgba, outline: bool 
 
 
 def optic_disc_mask(img: Image.Image) -> tuple[np.ndarray, tuple] | None:
-    """The largest connected disc region at working size, or None."""
+    """The most confident disc-shaped region at working size, or None."""
     if not lesions.is_available():
         return None
     probs, box = lesions.probability_maps(img)
-    mask = (probs[OPTIC_DISC_CHANNEL] >= OPTIC_DISC_THRESHOLD).astype(np.uint8)
+    disc = probs[OPTIC_DISC_CHANNEL]
+    mask = (disc >= OPTIC_DISC_THRESHOLD).astype(np.uint8)
     n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
-    if n < 2:
-        return None
-    biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    return labels == biggest, box
+    best, best_conf = None, -1.0
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        if not DISC_AREA_FRACTION[0] <= area / disc.size <= DISC_AREA_FRACTION[1]:
+            continue
+        if area / (w * h) < DISC_MIN_FILL or not DISC_ASPECT[0] <= w / h <= DISC_ASPECT[1]:
+            continue
+        conf = float(disc[labels == i].mean())
+        if conf > best_conf:
+            best, best_conf = i, conf
+    return (labels == best, box) if best is not None else None
 
 
 def segment_anatomy(img: Image.Image, save: Callable[[Image.Image, str], str]) -> dict:

@@ -122,7 +122,9 @@ def lesions() -> str:
             r = card["test"].get(test, {}).get(cls)
             row += [num(r.get("aupr")), num(r.get("dice"))] if r else ["-", "-"]
         rows.append(row)
-    return table(["Class", "IDRiD test AUPR", "IDRiD Dice", "DDR test AUPR", "DDR Dice"], rows)
+    n = {t: max(r["images"] for r in card["test"][t].values()) for t in ("idrid_test", "ddr_test")}
+    return table(["Class", f"IDRiD test AUPR (n={n['idrid_test']})", "IDRiD Dice",
+                  f"DDR test AUPR (n={n['ddr_test']})", "DDR Dice"], rows)
 
 
 def vessels() -> str:

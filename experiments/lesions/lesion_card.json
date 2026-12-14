@@ -1,0 +1,159 @@
+{
+  "model": "unet-efficientnet-b3",
+  "onnx": "lesions_unet_b3.onnx",
+  "classes": [
+    "microaneurysm",
+    "hemorrhage",
+    "hard_exudate",
+    "soft_exudate",
+    "optic_disc"
+  ],
+  "work": 1440,
+  "normalisation": {
+    "mean": [
+      123.67500305175781,
+      116.27999877929688,
+      103.52999877929688
+    ],
+    "std": [
+      58.39500045776367,
+      57.12000274658203,
+      57.375
+    ]
+  },
+  "thresholds": {
+    "microaneurysm": {
+      "threshold": 0.42,
+      "valid_pixel_f1": 0.44989351292235075
+    },
+    "hemorrhage": {
+      "threshold": 0.74,
+      "valid_pixel_f1": 0.6883494796843378
+    },
+    "hard_exudate": {
+      "threshold": 0.78,
+      "valid_pixel_f1": 0.6757202690696789
+    },
+    "soft_exudate": {
+      "threshold": 0.09,
+      "valid_pixel_f1": 0.7058896723351307
+    }
+  },
+  "test": {
+    "idrid_test": {
+      "microaneurysm": {
+        "aupr": 0.40574240321148536,
+        "dice": 0.453521705184441,
+        "threshold": 0.42,
+        "images": 27,
+        "images_with_class": 27
+      },
+      "hemorrhage": {
+        "aupr": 0.6636581338183103,
+        "dice": 0.6607068469046627,
+        "threshold": 0.74,
+        "images": 27,
+        "images_with_class": 27
+      },
+      "hard_exudate": {
+        "aupr": 0.8462105744984009,
+        "dice": 0.7791898246015556,
+        "threshold": 0.78,
+        "images": 27,
+        "images_with_class": 27
+      },
+      "soft_exudate": {
+        "aupr": 0.5527510528434992,
+        "dice": 0.6590733319271602,
+        "threshold": 0.09,
+        "images": 27,
+        "images_with_class": 14
+      },
+      "optic_disc": {
+        "aupr": 0.9874462766273907,
+        "dice": 0.9631012177684033,
+        "threshold": 0.5,
+        "images": 27,
+        "images_with_class": 27
+      }
+    },
+    "ddr_test": {
+      "microaneurysm": {
+        "aupr": 0.1562824832542901,
+        "dice": 0.25530536811392024,
+        "threshold": 0.42,
+        "images": 225,
+        "images_with_class": 124
+      },
+      "hemorrhage": {
+        "aupr": 0.4798761605466512,
+        "dice": 0.5151754064149462,
+        "threshold": 0.74,
+        "images": 225,
+        "images_with_class": 194
+      },
+      "hard_exudate": {
+        "aupr": 0.535309566597791,
+        "dice": 0.5724740673947327,
+        "threshold": 0.78,
+        "images": 225,
+        "images_with_class": 171
+      },
+      "soft_exudate": {
+        "aupr": 0.41120627905428897,
+        "dice": 0.5017311085795975,
+        "threshold": 0.09,
+        "images": 225,
+        "images_with_class": 42
+      }
+    }
+  },
+  "test_protocol": "Pooled pixel AUPR per class at native resolution against the original masks, every pixel, scores binned at 1e-4. Dice at the class threshold. Lesion thresholds and the checkpoint were chosen on DDR lesion valid only; the optic disc uses 0.5, since no selection-split disc annotation exists.",
+  "weights_sha256": "f4c2ea7fa7d6a5925150c05f91ec36286cda725d71e1d61d19fda446c04f88c0",
+  "onnx_parity": {
+    "max_abs_logit_diff": 0.39472055435180664,
+    "mb": 50.3
+  },
+  "reference": {
+    "image": "838c87c63422.png",
+    "mean_prob": {
+      "microaneurysm": 0.00127935572527349,
+      "hemorrhage": 0.35674867033958435,
+      "hard_exudate": 0.008831731975078583,
+      "soft_exudate": 0.0027873627841472626,
+      "optic_disc": 0.0054297721944749355
+    },
+    "above_threshold": {
+      "microaneurysm": 2075,
+      "hemorrhage": 566438,
+      "hard_exudate": 12861,
+      "soft_exudate": 5055
+    }
+  },
+  "training": {
+    "classes": [
+      "microaneurysm",
+      "hemorrhage",
+      "hard_exudate",
+      "soft_exudate",
+      "optic_disc"
+    ],
+    "encoder": "efficientnet-b3",
+    "work": 1440,
+    "crop": 512,
+    "batch": 8,
+    "iterations": 12000,
+    "lr": 0.0003,
+    "best_mean_lesion_aupr_valid": 0.6164312766304104,
+    "counts": {
+      "train": 437,
+      "valid": 149
+    },
+    "minutes": 430.3,
+    "versions": {
+      "torch": "2.11.0+cu128",
+      "smp": "0.6.0"
+    }
+  },
+  "caveat": "Lesion maps and counts are detector output, not clinically authoritative findings. Neovascularization is out of scope: no public pixel-level NV masks exist."
+}

@@ -103,10 +103,17 @@ Pixel-level precision-recall (AUPR, the IDRiD challenge metric) and Dice on
 test images the model never trained on, at native resolution. The checkpoint
 and thresholds were chosen on DDR's validation split only. Lesion counts in the
 app are detector output, not clinical counts. Neovascularization is not
-detected: no public pixel-level annotations for it exist.
+detected: no public pixel-level annotations for it exist. DDR annotates no
+optic disc, so the disc is scored on IDRiD only.
 
 <!-- gen:lesions -->
-Training is in progress; results fill in when the locked tests have run.
+| Class | IDRiD test AUPR (n=27) | IDRiD Dice | DDR test AUPR (n=225) | DDR Dice |
+|---|---|---|---|---|
+| Microaneurysms | 0.406 | 0.454 | 0.156 | 0.255 |
+| Haemorrhages | 0.664 | 0.661 | 0.480 | 0.515 |
+| Hard exudates | 0.846 | 0.779 | 0.535 | 0.572 |
+| Soft exudates | 0.553 | 0.659 | 0.411 | 0.502 |
+| Optic disc | 0.987 | 0.963 | - | - |
 <!-- /gen:lesions -->
 
 ### Vessel segmentation
@@ -210,6 +217,10 @@ docs/progress-log.md        what was done, when, and why
 - Grad-CAM shows which regions influenced the grade; it does not prove a lesion
   is present.
 - Lesion counts are detector output. Neovascularization is not assessed.
+- The optic disc output learned from IDRiD's 54 training masks, all from one
+  camera. On other cameras it is shown only when it finds one disc-shaped
+  region, so it is sometimes absent and occasionally outlines the wrong spot.
+  It is display context only; nothing downstream uses it.
 - The referral probability's calibration drifts on new populations; the drift
   is measured above, not hidden.
 - The deployment simulation's staffing, bandwidth and timing figures are

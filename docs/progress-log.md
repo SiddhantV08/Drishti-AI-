@@ -268,3 +268,31 @@ into the app. Closing Edge and other apps first gives training more headroom.
 - **Lesion run 2** is clearly better than run 1 on DDR validation: best mean
   AUPR 0.608 at step 10,000 against run 1's 0.504, and soft exudates hold
   (0.654) where run 1's collapsed.
+
+## Dec 14, afternoon
+
+- **16:34 lesion run 2 finished.** Chosen over run 1 on DDR validation alone
+  (best mean lesion AUPR 0.616 at step 11,000 against 0.504). The selection
+  never looked at a test image.
+- **16:41 first locked-test score, then a data bug found.** IDRiD hard
+  exudates scored 0.244 though nearly every test image scored 0.59-0.95 on its
+  own. Cause: `IDRiD_81_EX.tif` is the one RGBA mask among IDRiD's 363, and
+  the loader's max over all bands read its opaque alpha as "every pixel is
+  exudate". Training and every DDR mask are single-band, so only the IDRiD
+  test score was affected. Fixed (alpha dropped) and re-scored: hard
+  exudates 0.846.
+- **Lesion results (pixel AUPR, IDRiD test n=27 / DDR test n=225):**
+  microaneurysms 0.406 / 0.156, haemorrhages 0.664 / 0.480, hard exudates
+  0.846 / 0.535, soft exudates 0.553 / 0.411; optic disc 0.987 (IDRiD only).
+- **ONNX export checked:** largest logit gap to PyTorch 0.39, but it sits in
+  confident background; at most 1 pixel in ~1,000 positives changes side of a
+  threshold.
+- **Optic disc display fixed.** On a grey-cast APTOS demo photo the disc
+  channel also fired over 43% of the retina and the app drew the biggest
+  region. The channel learned from 54 IDRiD masks (one camera). The app now
+  draws only a region shaped like a disc (size, fill and aspect bounds taken
+  from all 81 IDRiD masks, widened), else nothing. Checked by eye on 40
+  photos each from Messidor-2, APTOS and DDR: the outline is on the disc in
+  nearly all, absent in about 18 of 120, wrong in 2-3. A brightness rule was
+  measured and rejected: it did not separate the wrong picks. Stated as a
+  limitation in the README.
