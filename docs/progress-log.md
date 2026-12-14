@@ -296,3 +296,33 @@ into the app. Closing Edge and other apps first gives training more headroom.
   nearly all, absent in about 18 of 120, wrong in 2-3. A brightness rule was
   measured and rejected: it did not separate the wrong picks. Stated as a
   limitation in the README.
+
+## Dec 14, evening: grader v2 measured
+
+- **17:46 Kaggle finished fold 4**; all five folds were trained over three
+  runs (folds 0-1, 2-3, 4) because of the RAM leak. Out-of-fold QWK per fold
+  (even cuts): 0.878, 0.870, 0.834, 0.859, 0.857.
+- **Export checked here, not on Kaggle.** Kaggle's latest image lacks
+  onnxruntime, so the run skipped its own parity check. The ONNX graph was
+  run through the product's preprocessing on the 328 local DDR photos that
+  have recorded Kaggle scores: 99% agree within 0.000005, worst 0.06.
+- **Operating point fitted on DDR valid only:** cuts 0.268 / 0.744 / 2.696 /
+  3.373; on DDR valid sensitivity 90.3%, specificity 96.5% (in-sample).
+- **Locked DDR test (3,759): sensitivity 74.0%, specificity 95.6%, AUC
+  0.938, QWK 0.805.** The gap to validation has a cause in the data, found
+  after the test was scored: DDR names photos two ways, and in its
+  validation split not one date-named photo is referable, while in the test
+  split 34% are. The cut was therefore tuned on the other photo type only;
+  on test, sensitivity is 91.6% on that type and 61.8% on date-named photos.
+  The test result stands; the cut was not refitted after seeing it.
+- **External, never seen in training or fitting:**
+  IDRiD (516): sensitivity 83.9% -> 96.3%, specificity 87.6% -> 64.2%,
+  AUC 0.932 -> 0.962. Messidor-2 (1,744): sensitivity 43.5% -> 98.5%,
+  specificity 95.0% -> 40.2%, AUC 0.822 -> 0.938.
+  Ranking (AUC) improved everywhere; the cut fitted on DDR does not carry
+  over: v2 over-refers on both external sets, the mirror image of v1.
+- Two scripts still had v1's 456 px hard-coded (the validators'
+  preprocessing fingerprint, and four tests); both now follow the active
+  model. Each validator crashed once at its last step before the fix.
+- **Open decision for the owner:** where the referral cut should sit. See the
+  summary given in the session; nothing was refitted.

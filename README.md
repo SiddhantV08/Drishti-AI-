@@ -44,13 +44,11 @@ results on public datasets. **None is clinical validation.**
 <!-- gen:grading -->
 |  | v1 - APTOS 5-fold CV | v2 - DDR test (locked) |
 |---|---|---|
-| Quadratic weighted kappa | 0.902 | not measured yet |
-| Referable sensitivity (grade 2+) | 95.5% | not measured yet |
-| Referable specificity | 91.5% | not measured yet |
-| Referable ROC-AUC | 0.979 | not measured yet |
-| Images | 3662 | not measured yet |
-
-v2 is training; its column fills in when its locked DDR test has run.
+| Quadratic weighted kappa | 0.902 | 0.805 |
+| Referable sensitivity (grade 2+) | 95.5% | 74.0% |
+| Referable specificity | 91.5% | 95.6% |
+| Referable ROC-AUC | 0.979 | 0.938 |
+| Images | 3662 | 3759 |
 <!-- /gen:grading -->
 
 ### On data the model never saw
@@ -64,9 +62,9 @@ fall, because referable prevalence differs between populations.
 | Test set (never trained on) | Model | n | QWK | Referable sensitivity | Specificity | ROC-AUC |
 |---|---|---|---|---|---|---|
 | IDRiD (India), all 516 | v1 | 516 | 0.746 | 83.9% | 87.6% | 0.932 |
-| IDRiD (India), all 516 | v2 | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
+| IDRiD (India), all 516 | v2 | 516 | 0.672 | 96.3% | 64.2% | 0.962 |
 | Messidor-2 (France), specialist-adjudicated | v1 | 1744 | 0.527 | 43.5% | 95.0% | 0.822 |
-| Messidor-2 (France), specialist-adjudicated | v2 | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
+| Messidor-2 (France), specialist-adjudicated | v2 | 1744 | 0.220 | 98.5% | 40.2% | 0.938 |
 <!-- /gen:external -->
 
 ### Which referable eyes are missed
@@ -141,12 +139,12 @@ wait for specialists who give limited hours a day to screening review.
 <!-- gen:simulation -->
 | Scenario | Bottleneck | Specialist load | Wait, 90th pct | Referred / yr | Missed referable / yr | Meets demand |
 |---|---|---|---|---|---|---|
-| A: 4 doctors, 1 Mbps, 10 centres | capture | 2.9% | 0 d | 6,933 | 2,856 | yes |
-| B: 8 doctors, 2 Mbps, 25 centres | capture | 1.4% | 0 d | 6,947 | 2,866 | yes |
-| C: 12 doctors, 5 Mbps, 40 centres | capture | 1.0% | 0 d | 6,953 | 2,891 | yes |
-| D: 200k patients, 2 doctors at 1 h/day, 2-min reads | doctor | 92.5% | 0 d | 13,889 | 5,737 | no |
+| A: 4 doctors, 1 Mbps, 10 centres | capture | 25.8% | 0 d | 61,822 | 81 | yes |
+| B: 8 doctors, 2 Mbps, 25 centres | capture | 12.9% | 0 d | 61,742 | 78 | yes |
+| C: 12 doctors, 5 Mbps, 40 centres | capture | 8.6% | 0 d | 61,791 | 82 | yes |
+| D: 200k patients, 2 doctors at 1 h/day, 2-min reads | doctor | 100.0% | 197 d | 123,656 | 154 | no |
 
-stochastic simulation, 20 replications x 250 days. Operating point measured: sensitivity 43.5%, specificity 95.0% (experiments/validation/messidor2_v1.json (dr-effnetb0-ordinal-v1)). Prevalence 5.1% from India's National DR Survey 2015-19; staffing and timing are assumed.
+stochastic simulation, 20 replications x 250 days. Operating point measured: sensitivity 98.5%, specificity 40.2% (experiments/validation/messidor2_v2.json (dr-effnetb3-ordinal-ens5-v2)). Prevalence 5.1% from India's National DR Survey 2015-19; staffing and timing are assumed.
 <!-- /gen:simulation -->
 
 ## Run it

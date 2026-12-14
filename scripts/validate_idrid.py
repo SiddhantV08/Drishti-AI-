@@ -90,7 +90,8 @@ def probe_image() -> Image.Image:
 def preprocess_signature() -> list[list[float]]:
     """An 8x8 mean-pooled fingerprint of `classifier.preprocess` on that probe."""
     out = classifier.preprocess(probe_image())
-    pooled = out.reshape(8, 57, 8, 57, 3).mean(axis=(1, 3, 4))
+    cell = classifier.SIZE // 8  # 57 at v1's 456 px, 64 at v2's 512 px
+    pooled = out.reshape(8, cell, 8, cell, 3).mean(axis=(1, 3, 4))
     return [[round(float(v), 3) for v in row] for row in pooled]
 
 
