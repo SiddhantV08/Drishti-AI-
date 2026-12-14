@@ -251,3 +251,20 @@ into the app. Closing Edge and other apps first gives training more headroom.
   Safety test passes; the vessel layer is live in the app.
 - **09:24 Lesion run 2** (with the soft-exudate fix) started on the GPU.
 - **Kaggle v2** version 6 queued since ~09:20.
+- **11:00-12:00 README rewritten (Phase 6).** Every figure sits in a block
+  filled by `scripts/build_readme.py` from a measured record; the prose has no
+  numbers, and a test fails if the README drifts from the records. MATLAB and
+  Simulink plans removed from the docs (both replaced by Python).
+- **12:31 Kaggle v2 started running** (queued since 09:20).
+- **12:36-16:10 the laptop slept**, pausing lesion run 2 at step 9,200; it
+  resumed on wake with nothing lost. Sleep-when-plugged-in is now "Never".
+- **~14:47 Kaggle v2 died again, in fold 4** ("Kernel died"). The RAM readout
+  added this morning showed why: host memory grows ~0.65 GB per epoch and is
+  not returned between folds (5.7 GB at fold 2's start, 29.8/31 GB at the
+  end), so a run fits about 2.5 folds. Folds 2 and 3 finished (OOF QWK with
+  even cuts 0.834 and 0.859) and were added to the private dataset; version 9,
+  started 16:16, trains only fold 4 (one fold fits easily) and then builds the
+  five-fold ensemble.
+- **Lesion run 2** is clearly better than run 1 on DDR validation: best mean
+  AUPR 0.608 at step 10,000 against run 1's 0.504, and soft exudates hold
+  (0.654) where run 1's collapsed.
