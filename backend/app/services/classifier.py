@@ -41,8 +41,11 @@ V1_CARD = MODEL_DIR / "model_card.json"
 #: v2: five EfficientNet-B3 folds averaged over each image and its mirror,
 #: APTOS + DDR (experiments/classification_v2). Its card is written by
 #: scripts/fit_v2_operating_point.py and carries the calibration too.
-V2_MODEL = MODEL_DIR / "dr_effnetb3_ordinal_ens5.onnx"
 V2_CARD = ROOT / "experiments" / "classification_v2" / "model_card.json"
+#: The card names its weights file, so a card fitted for one ensemble can never
+#: grade with another's.
+V2_MODEL = MODEL_DIR / (json.loads(V2_CARD.read_text()).get("onnx", "dr_effnetb3_ordinal_ens4.onnx")
+                        if V2_CARD.exists() else "dr_effnetb3_ordinal_ens4.onnx")
 
 #: v2 ships only when both its weights and its fitted card are present. Weights
 #: without a card have no cut points; a card without weights describes nothing.
@@ -50,6 +53,18 @@ IS_V2 = V2_MODEL.exists() and V2_CARD.exists()
 MODEL_PATH = V2_MODEL if IS_V2 else V1_MODEL
 CARD_PATH = V2_CARD if IS_V2 else V1_CARD
 _CARD = json.loads(CARD_PATH.read_text()) if CARD_PATH.exists() else {}
+
+#: The scores the shipped model produces on real photographs, widened by one
+#: grade on each side; fitted into the card. A score outside it is not a
+#: severity but a model failure - a five-member v2 once scored a grade-0 photo
+#: 4,223 - and the pipeline withholds the grade and asks for human grading
+#: rather than reading it as proliferative DR. v1 has no fitted range.
+SCORE_RANGE = tuple(_CARD["score_range"]) if "score_range" in _CARD else None
+
+
+def in_valid_range(raw: float) -> bool:
+    return SCORE_RANGE is None or SCORE_RANGE[0] <= raw <= SCORE_RANGE[1]
+
 
 #: Training resolution, baked into the exported graph's spatial dimensions.
 #: Read from the card: v1 trained at 456, v2 at 512.
@@ -77,7 +92,8 @@ def _versions() -> tuple[str, str]:
     loaded = _loaded()
     if loaded is None:
         return STUB_VERSION, STUB_VERSION
-    name = "dr-effnetb3-ordinal-ens5-v2" if IS_V2 else "dr-effnetb0-ordinal-v1"
+    name = (f"dr-effnetb3-ordinal-ens{_CARD['model'].split('-ens')[1].split('-')[0]}-v2"
+            if IS_V2 else "dr-effnetb0-ordinal-v1")
     return name, f"referable-grade2-t{loaded[1][1]:.3f}"
 
 
@@ -221,6 +237,7 @@ def predict_dr(img: Image.Image) -> dict:
         "grade_label": GRADE_LABELS[grade],
         "probabilities": grade_likelihood(raw, cuts),
         "raw_logit": raw,
+        "in_range": in_valid_range(raw),
         "referable": grade >= REFERABLE_FROM_GRADE,
         "model_version": MODEL_VERSION,
         "threshold_version": THRESHOLD_VERSION,

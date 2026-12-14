@@ -36,12 +36,14 @@ backend/app/services/classifier.preprocess, at the new size), and the ordinal
 head - one continuous severity score, cut into grades afterwards.
 
 Outputs in /kaggle/working:
-    dr_effnetb3_ordinal_ens5.onnx  the ensemble; input "fundus", output "grade"
+    dr_effnetb3_ordinal_ens4.onnx  the ensemble; input "fundus", output "grade"
     v2_fold{k}.pt                  EMA weights per fold
     oof_v2.csv                     each training image scored by the fold
                                    model that did not see it (diagnostics)
     tune_predictions.csv           ensemble scores on DDR valid (fitting)
     test_predictions.csv           ensemble scores on DDR test (locked)
+    member_scores.csv              every member's score on DDR valid and test,
+                                   excluded members included (diagnostics)
     run_meta.json                  config, counts, versions, timings
 
 Resuming: if the 12-hour limit cuts a run short, attach that version's output
@@ -85,6 +87,14 @@ WEIGHT_DECAY = 1e-4
 EMA_DECAY = 0.999
 SEED = 42
 WORKERS = 4
+#: Members trained but left out of the shipped ensemble. Fold 2's network
+#: diverges on some ordinary photos: on DDR train 007-2309-100 (grade 0) it
+#: outputs 4,223 where the other four give 0.5-1.3, growing from block 4
+#: onward, and it pushed five DDR train/valid images past 30 in the
+#: five-member run. It was also the weakest fold (OOF QWK 0.834). Its
+#: out-of-fold rows stay in oof_v2.csv, flagged by fold, and are not used for
+#: fitting: no shipped member scored them out of fold.
+EXCLUDED_MEMBERS = (2,)
 #: Ben Graham's subtraction maps the black surround to ~128; rotation has to
 #: fill the corners it exposes with the same grey, or the network learns the
 #: rotation angle from the corners.
@@ -373,7 +383,7 @@ def train_fold(fold: int, tr: np.ndarray, va: np.ndarray, labels: np.ndarray,
 
 
 def export_onnx(ensemble: Ensemble) -> str:
-    path = f"{OUT}/dr_effnetb3_ordinal_ens5.onnx"
+    path = f"{OUT}/dr_effnetb3_ordinal_ens{len(ensemble.members)}.onnx"
     ensemble = ensemble.cpu().eval()
     torch.onnx.export(
         ensemble, torch.randn(1, 3, SIZE, SIZE), path,
@@ -437,13 +447,24 @@ def main() -> None:
         print(f"fold {fold} done in {timings[f'fold{fold}_minutes']}m; "
               f"oof qwk(even cuts) {quick_qwk(oof[va], labels[va]):.3f}", flush=True)
 
-    ensemble = Ensemble(members).to(DEVICE)
+    # Every member on the held-out splits, so how the shipped ensemble was
+    # chosen can be checked against its alternatives.
+    held = np.flatnonzero(df.role.isin(["tune", "test"]))
+    per_member = pd.DataFrame({"id": df.id[held], "role": df.role[held], "label": labels[held]})
+    for k, m in enumerate(members):
+        per_member[f"m{k}"] = predict(Ensemble([m]).to(DEVICE), loader(held, labels[held], cache, False))
+    per_member.to_csv(f"{OUT}/member_scores.csv", index=False)
+    print("member scores above 10 on DDR valid+test:",
+          {f"m{k}": int((per_member[f"m{k}"] > 10).sum()) for k in range(len(members))}, flush=True)
+
+    kept = [m for k, m in enumerate(members) if k not in EXCLUDED_MEMBERS]
+    ensemble = Ensemble(kept).to(DEVICE)
     for role, name in (("tune", "tune_predictions.csv"), ("test", "test_predictions.csv")):
         idx = np.flatnonzero(df.role == role)
         raw = predict(ensemble, loader(idx, labels[idx], cache, False))
         pd.DataFrame({"id": df.id[idx], "source": df.source[idx], "label": labels[idx],
                       "raw": raw}).to_csv(f"{OUT}/{name}", index=False)
-        print(f"wrote {name}: {len(idx)} images")
+        print(f"wrote {name}: {len(idx)} images", flush=True)
 
     path = export_onnx(ensemble)
     tune_rows = np.flatnonzero(df.role == "tune")[:8]
@@ -451,7 +472,8 @@ def main() -> None:
     print(f"onnx parity: {parity}")
 
     meta = {
-        "model": f"{ARCH}-ordinal-ens{FOLDS}-hflip",
+        "model": f"{ARCH}-ordinal-ens{len(kept)}-hflip",
+        "excluded_members": list(EXCLUDED_MEMBERS),
         "image_size": SIZE,
         "preprocessing": "PIL decode, ben-graham circle-crop + gaussian subtraction",
         "config": {"batch": BATCH, "epochs": EPOCHS, "warmup_epochs": WARMUP_EPOCHS,

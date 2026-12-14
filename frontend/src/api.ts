@@ -59,6 +59,9 @@ export interface EyeResult {
   threshold_version: string;
   recapture_required: boolean;
   recapture_reason: string | null;
+  /** The model's output was outside its valid range; no grade. Absent before 2026-12-14. */
+  manual_review_required?: boolean;
+  manual_review_reason?: string | null;
 }
 
 export interface PatientResult {
@@ -74,6 +77,8 @@ export interface PatientResult {
   referral_probability: number | null;
   recapture_required: boolean;
   recapture_eyes: Eye[];
+  manual_review_required?: boolean;
+  manual_review_eyes?: Eye[];
   summary: string;
   disclaimer: string;
 }

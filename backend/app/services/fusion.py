@@ -35,14 +35,20 @@ def gate(result: EyeResult) -> EyeResult:
     blurred photograph is the single most dangerous output this system could
     produce, so we strip the prediction here rather than trusting every caller
     to check the status first.
+
+    An eye flagged for manual review loses its prediction the same way: the
+    photograph is fine, so no recapture is asked for, but the model's output
+    is not one it produces on real photographs and must not reach a clinician
+    as a grade.
     """
-    if result.quality.status is QualityStatus.UNGRADABLE:
+    if result.quality.status is QualityStatus.UNGRADABLE or result.manual_review_required:
         result.grade = None
         result.grade_label = None
         result.referable = None
         result.confidence = None
         result.probabilities = None
         result.referral_probability = None
+    if result.quality.status is QualityStatus.UNGRADABLE:
         result.lesions = []
         result.recapture_required = True
         if not result.recapture_reason:
@@ -75,9 +81,19 @@ def fuse(
     eyes = [(Eye.LEFT, left), (Eye.RIGHT, right)]
     result.recapture_eyes = [e for e, r in eyes if r and r.recapture_required]
     result.recapture_required = bool(result.recapture_eyes)
+    result.manual_review_eyes = [e for e, r in eyes if r and r.manual_review_required]
+    result.manual_review_required = bool(result.manual_review_eyes)
+    manual = " and ".join(e.value for e in result.manual_review_eyes)
 
     graded = [r for _, r in eyes if r and r.grade is not None]
     if not graded:
+        if result.manual_review_required:
+            result.priority = Priority.REVIEW
+            result.summary = (
+                f"The grading model could not grade the {manual} eye. "
+                "Ophthalmologist grading required."
+            )
+            return result
         result.summary = (
             "No gradable image available. Please recapture and repeat screening."
         )
@@ -94,6 +110,19 @@ def fuse(
     result.referral_probability = worst.referral_probability
 
     result.summary = _summarize(result, worst)
+
+    # An eye the model failed on may be the worse one, so the patient cannot
+    # be called non-referable on the strength of the other eye alone.
+    if result.manual_review_required and not result.referable:
+        result.grade = result.grade_label = result.referable = None
+        result.confidence = result.referral_probability = None
+        result.priority = Priority.REVIEW
+        result.summary = (
+            f"The grading model could not grade the {manual} eye. "
+            "Ophthalmologist grading required before a referral decision."
+        )
+    elif result.manual_review_required:
+        result.summary += f" The {manual} eye also needs ophthalmologist grading."
     return result
 
 

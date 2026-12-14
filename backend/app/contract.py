@@ -135,6 +135,12 @@ class EyeResult(BaseModel):
     recapture_required: bool = False
     recapture_reason: str | None = None
 
+    #: Set when the photograph is fine but the grading model's output is not
+    #: one it produces on real photographs: no grade is given and an
+    #: ophthalmologist grades the image. Optional (added 2026-12-14).
+    manual_review_required: bool = False
+    manual_review_reason: str | None = None
+
 
 # --- Patient level ----------------------------------------------------------
 
@@ -160,6 +166,9 @@ class PatientResult(BaseModel):
 
     recapture_required: bool = False
     recapture_eyes: list[Eye] = []
+
+    manual_review_required: bool = False
+    manual_review_eyes: list[Eye] = []
 
     summary: str = ""
     disclaimer: str = (

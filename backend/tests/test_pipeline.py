@@ -143,3 +143,53 @@ def test_enhancement_runs_on_a_borderline_image():
     out = enhancement.enhance(synthetic_fundus())
     assert out.size == synthetic_fundus().size
     assert out.mode == "RGB"
+
+
+def _out_of_range(monkeypatch):
+    """A model failure as v2's fold 2 produced one: a healthy photo scored 4,223."""
+    from app.services import classifier
+    real = classifier.predict_dr
+
+    def broken(img):
+        out = real(img)
+        return {**out, "raw_logit": 4223.0, "grade": 4, "referable": True, "in_range": False}
+
+    monkeypatch.setattr(classifier, "predict_dr", broken)
+    monkeypatch.setattr(classifier, "SCORE_RANGE", (-2.0, 7.0))
+
+
+def test_out_of_range_score_carries_no_grade(monkeypatch):
+    """A runaway output must reach the clinician as 'needs grading', never as
+    proliferative DR - and the photograph is fine, so no recapture is asked."""
+    _out_of_range(monkeypatch)
+    result = pipeline.analyze_eye(synthetic_fundus(), Eye.LEFT, "t")
+    assert result.grade is None and result.referable is None
+    assert result.referral_probability is None and result.probabilities is None
+    assert result.manual_review_required and "4223" in result.manual_review_reason.replace(",", "")
+    assert not result.recapture_required
+
+
+def test_failed_eye_blocks_a_non_referable_patient(monkeypatch):
+    """The failed eye may be the worse one: a healthy other eye cannot clear
+    the patient."""
+    healthy = pipeline.analyze_eye(synthetic_fundus(), Eye.LEFT, "t")
+    healthy.grade, healthy.referable = 0, False
+    _out_of_range(monkeypatch)
+    failed = pipeline.analyze_eye(synthetic_fundus(), Eye.RIGHT, "t")
+
+    merged = fusion.fuse("t", "P1", healthy, failed)
+    assert merged.referable is None and merged.grade is None
+    assert merged.priority.value == "review"
+    assert merged.manual_review_eyes == [Eye.RIGHT]
+    assert "ophthalmologist" in merged.summary.lower()
+
+
+def test_failed_eye_keeps_an_urgent_referral(monkeypatch):
+    urgent = pipeline.analyze_eye(synthetic_fundus(), Eye.LEFT, "t")
+    urgent.grade, urgent.referable = 4, True
+    _out_of_range(monkeypatch)
+    failed = pipeline.analyze_eye(synthetic_fundus(), Eye.RIGHT, "t")
+
+    merged = fusion.fuse("t", "P1", urgent, failed)
+    assert merged.referable is True and merged.priority.value == "urgent"
+    assert merged.manual_review_required

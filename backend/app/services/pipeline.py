@@ -63,6 +63,15 @@ def analyze_eye(img: Image.Image, eye: Eye, screening_id: str) -> EyeResult:
     # Enhancement is for the health worker to look at and for the quality
     # re-assessment; the classifier reads the image as captured.
     prediction = classifier.predict_dr(img)
+    if not prediction["in_range"]:
+        lo, hi = classifier.SCORE_RANGE
+        result.manual_review_required = True
+        result.manual_review_reason = (
+            f"The grading model returned {prediction['raw_logit']:.1f}, outside the "
+            f"{lo:.1f} to {hi:.1f} it produces on real photographs, so no grade is "
+            "given. An ophthalmologist must grade this image."
+        )
+        return fusion.gate(result)
     result.grade = prediction["grade"]
     result.grade_label = prediction["grade_label"]
     result.referable = prediction["referable"]
