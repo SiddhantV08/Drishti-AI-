@@ -67,9 +67,9 @@ count before claiming something is verified.
 
 **The contract is the spine.** `backend/app/contract.py` (Pydantic) defines
 `EyeResult`, `PatientResult` and the request/response shapes.
-`frontend/src/api.ts` is a hand-written TypeScript mirror of it, and the MATLAB
-functions in `matlab/` are meant to return the same fields. A change to the
-contract has to land in all of them, which is why it is frozen.
+`frontend/src/api.ts` is a hand-written TypeScript mirror of it; a change to
+the contract has to land in both. (MATLAB and Simulink were dropped for Python;
+`matlab/models/` survives only as the folder the ONNX weights and cards live in.)
 
 **Per-eye then per-patient.** `pipeline.analyze_eye` runs one image through
 the services and always returns through `fusion.gate`, which strips any

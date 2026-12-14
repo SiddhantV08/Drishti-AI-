@@ -49,7 +49,7 @@ the whole team.
 
 ```
 React (frontend/) → FastAPI (backend/) → SQLite
-                          ├→ vision pipeline (MATLAB, ONNX net from Kaggle)
+                          ├→ vision pipeline (ONNX networks via onnxruntime)
                           └→ clinical assistant (guideline passages, BM25)
 services/simulation.py (stochastic, seeded) → dashboard
 ```
