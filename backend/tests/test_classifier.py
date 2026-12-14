@@ -45,7 +45,7 @@ PREPROCESS_SIGNATURES = {456: [
 ]}
 
 #: Each model's tuned cut points, read by hand from its card.
-TUNED_CUTS = {False: [0.613, 1.298, 2.475, 3.248], True: [0.268, 0.744, 2.696, 3.373]}
+TUNED_CUTS = {False: [0.613, 1.298, 2.475, 3.248], True: [0.41, 0.9, 2.524, 3.119]}
 
 
 @needs_weights

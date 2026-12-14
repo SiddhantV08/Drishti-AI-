@@ -44,11 +44,13 @@ results on public datasets. **None is clinical validation.**
 <!-- gen:grading -->
 |  | v1 - APTOS 5-fold CV | v2 - DDR test (locked) |
 |---|---|---|
-| Quadratic weighted kappa | 0.902 | 0.805 |
-| Referable sensitivity (grade 2+) | 95.5% | 74.0% |
-| Referable specificity | 91.5% | 95.6% |
-| Referable ROC-AUC | 0.979 | 0.938 |
+| Quadratic weighted kappa | 0.902 | 0.804 |
+| Referable sensitivity (grade 2+) | 95.5% | 71.0% |
+| Referable specificity | 91.5% | 96.4% |
+| Referable ROC-AUC | 0.979 | 0.940 |
 | Images | 3662 | 3759 |
+
+v2 column: cut points revision 2, fitted on a pooled selection set (APTOS and DDR train out-of-fold, DDR valid); the DDR test set was never used to choose anything.
 <!-- /gen:grading -->
 
 ### On data the model never saw
@@ -58,13 +60,25 @@ reported side by side and never merged: what holds across them is how well the
 model ranks patients by severity; what moves is where the fitted cut points
 fall, because referable prevalence differs between populations.
 
+v2's cut points were fitted twice. Revision 1, fitted on DDR's validation split
+alone, over-referred on IDRiD and Messidor-2. The cause was found in the
+selection data, not the test sets: the training sources disagree about where a
+90%-sensitive cut sits. Revision 2 refits on all of them pooled. Because it was
+chosen after the external results were seen, its external rows are post-hoc;
+revision 1's first-look rows stay beside them. Revision 2 also runs four of the
+five cross-validation models: the fifth produced runaway scores (up to 4,223 on
+ordinary photos) and was dropped. In deployment the cut would be
+set per site, from a small sample of that site's own graded patients.
+
 <!-- gen:external -->
 | Test set (never trained on) | Model | n | QWK | Referable sensitivity | Specificity | ROC-AUC |
 |---|---|---|---|---|---|---|
 | IDRiD (India), all 516 | v1 | 516 | 0.746 | 83.9% | 87.6% | 0.932 |
-| IDRiD (India), all 516 | v2 | 516 | 0.672 | 96.3% | 64.2% | 0.962 |
+| IDRiD (India), all 516 | v2 rev 1 | 516 | 0.672 | 96.3% | 64.2% | 0.962 |
+| IDRiD (India), all 516 | v2 rev 2 (post-hoc cut) | 516 | 0.750 | 95.7% | 72.0% | 0.963 |
 | Messidor-2 (France), specialist-adjudicated | v1 | 1744 | 0.527 | 43.5% | 95.0% | 0.822 |
-| Messidor-2 (France), specialist-adjudicated | v2 | 1744 | 0.220 | 98.5% | 40.2% | 0.938 |
+| Messidor-2 (France), specialist-adjudicated | v2 rev 1 | 1744 | 0.220 | 98.5% | 40.2% | 0.938 |
+| Messidor-2 (France), specialist-adjudicated | v2 rev 2 (post-hoc cut) | 1744 | 0.372 | 96.3% | 60.5% | 0.937 |
 <!-- /gen:external -->
 
 ### Which referable eyes are missed
@@ -139,12 +153,12 @@ wait for specialists who give limited hours a day to screening review.
 <!-- gen:simulation -->
 | Scenario | Bottleneck | Specialist load | Wait, 90th pct | Referred / yr | Missed referable / yr | Meets demand |
 |---|---|---|---|---|---|---|
-| A: 4 doctors, 1 Mbps, 10 centres | capture | 25.8% | 0 d | 61,822 | 81 | yes |
-| B: 8 doctors, 2 Mbps, 25 centres | capture | 12.9% | 0 d | 61,742 | 78 | yes |
-| C: 12 doctors, 5 Mbps, 40 centres | capture | 8.6% | 0 d | 61,791 | 82 | yes |
-| D: 200k patients, 2 doctors at 1 h/day, 2-min reads | doctor | 100.0% | 197 d | 123,656 | 154 | no |
+| A: 4 doctors, 1 Mbps, 10 centres | capture | 17.7% | 0 d | 42,383 | 194 | yes |
+| B: 8 doctors, 2 Mbps, 25 centres | capture | 8.8% | 0 d | 42,410 | 190 | yes |
+| C: 12 doctors, 5 Mbps, 40 centres | capture | 5.9% | 0 d | 42,289 | 192 | yes |
+| D: 200k patients, 2 doctors at 1 h/day, 2-min reads | doctor | 100.0% | 185 d | 84,885 | 376 | no |
 
-stochastic simulation, 20 replications x 250 days. Operating point measured: sensitivity 98.5%, specificity 40.2% (experiments/validation/messidor2_v2.json (dr-effnetb3-ordinal-ens5-v2)). Prevalence 5.1% from India's National DR Survey 2015-19; staffing and timing are assumed.
+stochastic simulation, 20 replications x 250 days. Operating point measured: sensitivity 96.3%, specificity 60.5% (experiments/validation/messidor2_v2.json (dr-effnetb3-ordinal-ens4-v2)). Prevalence 5.1% from India's National DR Survey 2015-19; staffing and timing are assumed.
 <!-- /gen:simulation -->
 
 ## Run it

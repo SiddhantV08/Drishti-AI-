@@ -50,8 +50,20 @@ def test_card_carries_a_real_calibration():
 
 
 @has_card
-def test_card_was_fitted_on_the_tuning_split_only():
-    assert card()["fitted_on"]["split"].startswith("DDR official valid")
+def test_card_was_fitted_on_selection_data_only():
+    """Fitted on APTOS + DDR train (out-of-fold) + DDR valid; never a test set.
+    Revision 2 came after the first external look and must say so."""
+    c = card()
+    split = c["fitted_on"]["split"]
+    assert split.startswith("Pooled selection set") and "test" not in split.lower()
+    assert c["revision"]["post_hoc"] is True
+
+
+@has_card
+def test_card_fits_a_score_range_that_excludes_runaway_outputs():
+    lo, hi = card()["score_range"]
+    assert lo < 0 < 4 < hi < 10, "the range must hold every grade and reject a 30+ output"
+    assert classifier.SCORE_RANGE is None or list(classifier.SCORE_RANGE) == [lo, hi]
 
 
 @has_card

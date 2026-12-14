@@ -5,9 +5,9 @@
     "images": "ADCIS (Messidor-2 download)",
     "grades": "kaggle: google-brain/messidor2-dr-grades (CC0)"
   },
-  "model_version": "dr-effnetb3-ordinal-ens5-v2",
-  "threshold_version": "referable-grade2-t0.744",
-  "card_sha256": "11b738bf7fcebe5f033b6366388c320f7d5e69bf76289c7c48eeeb426b135456",
+  "model_version": "dr-effnetb3-ordinal-ens4-v2",
+  "threshold_version": "referable-grade2-t0.900",
+  "card_sha256": "d4325c83c61746b35d9ee9e76b69f7bcc710e364891e3bdc6233fcfe665ae8a8",
   "preprocess_signature": [
     [
       125.758,
@@ -94,60 +94,60 @@
   "excluded_ungradable": 4,
   "metrics": {
     "n": 1744,
-    "qwk": 0.219971,
+    "qwk": 0.371826,
     "confusion_matrix": [
       [
-        53,
-        394,
-        569,
+        90,
+        564,
+        362,
         0,
         1
       ],
       [
-        2,
-        68,
-        200,
+        6,
+        119,
+        145,
         0,
         0
       ],
       [
         0,
-        7,
-        336,
-        4,
-        0
-      ],
-      [
-        0,
-        0,
-        58,
         17,
+        307,
+        23,
         0
       ],
       [
         0,
         0,
-        25,
-        9,
-        1
+        33,
+        40,
+        2
+      ],
+      [
+        0,
+        0,
+        21,
+        11,
+        3
       ]
     ],
     "referable_prevalence": 0.262041,
     "referable": {
-      "tp": 450,
-      "fp": 770,
-      "tn": 517,
-      "fn": 7,
-      "sensitivity": 0.9846827133479212,
-      "specificity": 0.4017094017094017,
-      "roc_auc": 0.938273
+      "tp": 440,
+      "fp": 508,
+      "tn": 779,
+      "fn": 17,
+      "sensitivity": 0.962800875273523,
+      "specificity": 0.6052836052836053,
+      "roc_auc": 0.937014
     }
   },
   "missed_referable_by_grade": {
     "2": {
       "label": "Moderate NPDR",
       "n": 347,
-      "missed": 7
+      "missed": 17
     },
     "3": {
       "label": "Severe NPDR",
@@ -160,14 +160,19 @@
       "missed": 0
     }
   },
+  "model_out_of_range": {
+    "n": 0,
+    "of": 1744,
+    "note": "Graded anyway here, as published results are; the product would withhold the grade."
+  },
   "quality_gate": {
     "would_refuse": 2,
     "of": 1744,
     "note": "Observed, not applied, so the figures stay comparable."
   },
   "calibration_transfer": {
-    "ece": 0.401972,
-    "mean_predicted": 0.664013,
+    "ece": 0.241117,
+    "mean_predicted": 0.503158,
     "actual_prevalence": 0.262041
   },
   "caveat": "External validation on a public dataset. Not clinical validation, and not a claim of performance in deployment."

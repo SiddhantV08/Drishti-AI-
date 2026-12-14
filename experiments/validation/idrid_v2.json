@@ -3,8 +3,8 @@
   "trained_on": "APTOS 2019 + DDR train",
   "source": "kaggle: aaryapatel98/indian-diabetic-retinopathy-image-dataset",
   "licence": "CC BY 4.0",
-  "model_version": "dr-effnetb3-ordinal-ens5-v2",
-  "threshold_version": "referable-grade2-t0.744",
+  "model_version": "dr-effnetb3-ordinal-ens4-v2",
+  "threshold_version": "referable-grade2-t0.900",
   "preprocess_signature": [
     [
       125.758,
@@ -91,63 +91,63 @@
   "splits": {
     "all": {
       "n": 516,
-      "qwk": 0.672131,
+      "qwk": 0.750359,
       "confusion_matrix": [
         [
-          79,
-          31,
-          58,
+          89,
+          36,
+          43,
           0,
           0
         ],
         [
-          9,
-          5,
+          10,
+          4,
           11,
           0,
           0
         ],
         [
           3,
-          8,
-          152,
-          5,
-          0
+          10,
+          143,
+          11,
+          1
         ],
         [
           0,
           1,
-          64,
-          25,
-          3
+          47,
+          34,
+          11
         ],
         [
           0,
           0,
-          23,
-          22,
-          17
+          16,
+          20,
+          26
         ]
       ],
       "referable_prevalence": 0.625969,
       "referable": {
-        "tp": 311,
-        "fp": 69,
-        "tn": 124,
-        "fn": 12,
-        "sensitivity": 0.9628482972136223,
-        "specificity": 0.6424870466321243,
-        "roc_auc": 0.961806
+        "tp": 309,
+        "fp": 54,
+        "tn": 139,
+        "fn": 14,
+        "sensitivity": 0.9566563467492261,
+        "specificity": 0.7202072538860104,
+        "roc_auc": 0.963025
       }
     },
     "official_test": {
       "n": 103,
-      "qwk": 0.477269,
+      "qwk": 0.553599,
       "confusion_matrix": [
         [
           5,
-          10,
-          19,
+          14,
+          15,
           0,
           0
         ],
@@ -162,35 +162,40 @@
           0,
           3,
           27,
-          2,
-          0
+          1,
+          1
         ],
         [
           0,
           1,
-          12,
-          6,
-          0
+          9,
+          8,
+          1
         ],
         [
           0,
           0,
-          7,
-          2,
+          6,
+          3,
           4
         ]
       ],
       "referable_prevalence": 0.621359,
       "referable": {
         "tp": 60,
-        "fp": 23,
-        "tn": 16,
+        "fp": 19,
+        "tn": 20,
         "fn": 4,
         "sensitivity": 0.9375,
-        "specificity": 0.41025641025641024,
-        "roc_auc": 0.916266
+        "specificity": 0.5128205128205128,
+        "roc_auc": 0.915465
       }
     }
+  },
+  "model_out_of_range": {
+    "n": 0,
+    "of": 516,
+    "note": "Graded anyway here, as published results are; the product would withhold the grade."
   },
   "quality_gate": {
     "would_refuse": 3,
@@ -198,11 +203,11 @@
     "note": "Observed, not applied. Every image was graded so the figures stay comparable with published IDRiD results."
   },
   "calibration_transfer": {
-    "platt_a": 3.998704361339536,
-    "platt_b": -2.9504809037571467,
+    "platt_a": 2.9267704703763417,
+    "platt_b": -3.106005975831179,
     "fitted_on": "DDR valid, ensemble scores",
-    "ece_on_idrid": 0.111954,
-    "mean_predicted": 0.736051,
+    "ece_on_idrid": 0.053636,
+    "mean_predicted": 0.666233,
     "actual_prevalence": 0.625969,
     "note": "Calibration is population-specific. IDRiD's referable prevalence differs from APTOS's, so the APTOS-fitted calibration is expected to drift here; the drift is measured rather than assumed, and the shipped calibration is not refitted on IDRiD."
   },

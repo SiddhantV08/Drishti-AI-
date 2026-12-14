@@ -354,3 +354,44 @@ into the app. Closing Edge and other apps first gives training more headroom.
   never let the patient be called non-referable. Three tests pin it.
 - **Validators** now save every image's score locally and count out-of-range
   outputs.
+
+### Decisions made while the owner slept (Dec 14-15)
+- Kept the 90% sensitivity target (owner allowed 95% only if 90% was not okay).
+- Dropped fold 2 from the ensemble rather than retraining it (faster, deterministic; fold 2 was also the weakest).
+- Added the out-of-range guard as a "manual review" flag, not a recapture.
+
+### Dec 15, 01:32-: four-member grader and revision 2 (done overnight)
+- **01:32 Kaggle version 10 finished.** `member_scores.csv` confirms fold 2 is
+  the only member that runs away (3 scores above 10 on DDR valid+test, max
+  3,488); the other four stay between -0.8 and 6.4. The four-member ensemble's
+  tune and test scores top out at 5.9.
+- **ONNX parity, checked locally.** Kaggle's image has no onnxruntime, so the
+  check ran here: 185 DDR test photos through the app's own preprocessing,
+  max difference from Kaggle's recorded scores under 0.0001.
+- **Swapped the run files.** The five-member scores moved to
+  `local-data/v2-run-ens5/` (kept, not deleted); `local-data/v2-run/` now holds
+  the four-member ones; `dr_effnetb3_ordinal_ens4.onnx` copied into
+  `matlab/models/`.
+- **Pooled refit (revision 2).** Selection set: 10,441 images (APTOS train and
+  DDR train out-of-fold, fold 2 rows dropped, plus DDR valid). Cuts
+  0.41 / 0.90 / 2.52 / 3.12; 90.7% sensitivity, 91.2% specificity in-sample;
+  calibration error 0.032 cross-validated (was 0.168 with fold 2's outliers).
+- **Locked DDR test (revision 2):** QWK 0.804, sensitivity 71.0%, specificity
+  96.4%, AUC 0.940. 482 of the 490 misses are grade 2; 1 of 71 severe and 7 of
+  275 proliferative missed. This is the DDR date-named-photo quirk described
+  above; it was not tuned against.
+
+- **IDRiD (revision 2, post-hoc):** all 516: QWK 0.750, sensitivity 95.7%,
+  specificity 72.0% (rev 1: 64.2%), AUC 0.963; no out-of-range scores.
+- **Messidor-2 (revision 2, post-hoc):** QWK 0.372, sensitivity 96.3%,
+  specificity 60.5% (rev 1: 40.2%), AUC 0.937; 0 of 110 severe/proliferative
+  eyes missed; no out-of-range scores. Still over-refers healthy eyes, which is
+  why the README says the cut would be set per site in deployment.
+- **README** now shows v1, v2 rev 1 (first look) and v2 rev 2 (labelled
+  post-hoc) side by side, plus a paragraph explaining both revisions and the
+  dropped member. 100 tests pass (10 skipped: ablation, not run yet).
+
+### Next step (resume here)
+Phase 1 is complete. Remaining: Phase 5 ablation (Kaggle; needs the full APTOS
+images there), then Phase 6 (final README pass, hosting decision with dataset
+licences, demo video, browser check of the new manual-review verdict).

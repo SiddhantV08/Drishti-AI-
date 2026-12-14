@@ -55,8 +55,12 @@ def grading() -> str:
         ["Images", str(sum(map(sum, v1["confusion_matrix"]))) if v1.get("confusion_matrix") else PENDING,
          str(m2["n"]) if m2.get("n") else PENDING],
     ]
-    note = ("" if v2_card else
-            "\n\nv2 is training; its column fills in when its locked DDR test has run.")
+    rev = (v2_card or {}).get("revision", {})
+    note = ("\n\nv2 is training; its column fills in when its locked DDR test has run."
+            if not v2_card else
+            f"\n\nv2 column: cut points revision {rev['number']}, fitted on a pooled selection "
+            "set (APTOS and DDR train out-of-fold, DDR valid); the DDR test set was never "
+            "used to choose anything." if rev else "")
     return table(["", "v1 - APTOS 5-fold CV", "v2 - DDR test (locked)"], rows) + note
 
 
@@ -76,8 +80,13 @@ def dig(d, path):
 def external() -> str:
     rows = []
     for label, v1_name, v2_name, path in EXTERNAL:
-        for model, name in (("v1", v1_name), ("v2", v2_name)):
-            m = dig(load(VAL / name), path) or {}
+        # Revision 1 is the first look at each external set; revision 2's cut
+        # points were refitted after it was seen, so both are shown and the
+        # second is labelled post-hoc rather than replacing the first.
+        for model, file in (("v1", VAL / v1_name),
+                            ("v2 rev 1", VAL / "v2_first_fit" / v2_name),
+                            ("v2 rev 2 (post-hoc cut)", VAL / v2_name)):
+            m = dig(load(file), path) or {}
             r = m.get("referable", {})
             rows.append([label, model, str(m["n"]) if m.get("n") else PENDING, num(m.get("qwk")),
                          pct(r.get("sensitivity")), pct(r.get("specificity")),
