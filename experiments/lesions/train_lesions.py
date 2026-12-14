@@ -127,7 +127,10 @@ def load_mask(path: Path | None, shape: tuple[int, int]) -> np.ndarray:
     if path is None or not path.exists():
         return np.zeros(shape, dtype=np.uint8)
     m = np.asarray(Image.open(path))
-    m = m.max(axis=-1) if m.ndim == 3 else m
+    if m.ndim == 3:
+        # Drop an alpha channel before taking the max: IDRiD_81_EX.tif is RGBA
+        # with an opaque alpha, which once read as 100% hard exudate.
+        m = m[..., :3].max(axis=-1)
     if m.shape != shape:
         raise ValueError(f"{path}: mask {m.shape} against image {shape}")
     return (m > 0).astype(np.uint8)
