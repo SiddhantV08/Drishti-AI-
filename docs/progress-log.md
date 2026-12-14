@@ -231,3 +231,23 @@ into the app. Closing Edge and other apps first gives training more headroom.
   the next, and every epoch logs RAM. The two finished folds were uploaded as
   a **private** Kaggle dataset (`siddhantvooda/drishti-v2-folds`) so the
   re-run (version 6, pushed 09:2x) trains only folds 2-4.
+
+## Dec 14, morning
+
+- **09:21 Vessel model evaluated, and a real bug caught.** A safety test
+  (the app must reproduce training's output on a demo photo) failed: 0.052
+  vs 0.064. Cause, in my evaluation code: the helper that picks the threshold
+  switched the model back into *training mode* afterwards, so the 200 test
+  images were scored with BatchNorm in training mode - which also rewrote its
+  statistics from the test images. The first figure (Dice 0.909) is void.
+  *Fix:* the helpers restore the model's mode, and both evaluation scripts
+  now assert evaluation mode before touching a test set. Lesion evaluation
+  had the same helper and was fixed before it ever ran.
+- **09:28 Vessel model, honest result.** FIVES official test (200 images,
+  native 2048 px, inside the field of view): **Dice 0.928**, sensitivity
+  0.915, specificity 0.994, ROC AUC 0.993. By group: AMD 0.940, DR 0.921,
+  glaucoma 0.924, normal 0.925. Training was stopped at step 7,200 of 8,000
+  (memory stop); the step-7,000 checkpoint was the best on the selection set.
+  Safety test passes; the vessel layer is live in the app.
+- **09:24 Lesion run 2** (with the soft-exudate fix) started on the GPU.
+- **Kaggle v2** version 6 queued since ~09:20.
