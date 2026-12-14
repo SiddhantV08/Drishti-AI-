@@ -1,12 +1,32 @@
-"""Fit v2's operating point on the ensemble's own scores for DDR valid.
+"""Fit v2's operating point on a pooled, multi-source selection set.
 
-The shipped v2 artifact is five networks averaged over each image and its
-mirror. Its outputs are narrower than any single member's, so cut points or a
-calibration fitted on single-model out-of-fold scores would sit in the wrong
-place. DDR's official valid split was never trained on, and
-`tune_predictions.csv` holds the exported ensemble's scores for it - so every
-constant written here is fitted on the exact model that ships, on images it
-never saw.
+The selection set is every image whose v2 score was made without training on
+it, outside the three test sets:
+
+- APTOS 2019 train and DDR train, scored out-of-fold (`oof_v2.csv`): each
+  image by the one fold member that did not train on it, with mirror TTA.
+- DDR official valid (`tune_predictions.csv`), scored by the shipped
+  five-member ensemble, which never trained on it.
+
+**This is revision 2, made after the first external look.** Revision 1 fitted
+on DDR valid alone. On IDRiD and Messidor-2 its referral cut over-referred
+(Messidor-2 specificity 40.2%), and the cause was found on the selection data,
+not the test data: the sources disagree about where a 90%-sensitive cut sits
+(APTOS alone allows 1.62, DDR valid alone 0.77), so one source's quirks set
+the cut. Pooling the sources is the fix. Because it was chosen after the
+external numbers were seen, those numbers are reported as post-hoc, and
+revision 1's records are kept in experiments/validation/v2_first_fit/.
+
+Fold 2's member is excluded from the shipped ensemble (it diverges on some
+ordinary photos; see EXCLUDED_MEMBERS in train_v2.py), so its out-of-fold
+rows are dropped: no shipped member scored those images out of fold, and its
+runaway scores - one healthy photo at 2,159 - had flattened revision 2's
+first Platt fit to a slope of 1.0.
+
+Single members and the ensemble share a scale here: per-grade medians and
+spreads of the out-of-fold DDR train scores match the ensemble's on DDR valid
+to within the difference in the two splits' case mix, which is why pooling
+them is sound. The check is printed on every run.
 
 Fitted, in order:
 
@@ -22,7 +42,7 @@ Fitted, in order:
 3. **A temperature** for the displayed grade distribution (see
    fit_calibration.py for why that is a display quantity, not a posterior).
 
-The DDR *test* scores are not opened here. `evaluate_v2_ddr_test.py` reads
+The test sets - DDR test, IDRiD, Messidor-2 - are not opened here. `evaluate_v2_ddr_test.py` reads
 them only after this card exists, and records the card's hash.
 
     python scripts/fit_v2_operating_point.py
@@ -47,7 +67,7 @@ from fit_calibration import (  # noqa: E402
     grade_logits,
     reliability,
 )
-from validate_idrid import qwk, roc_auc, summarise  # noqa: E402
+from validate_idrid import qwk, summarise  # noqa: E402
 
 RUN = ROOT / "local-data" / "v2-run"
 TUNE = RUN / "tune_predictions.csv"
@@ -55,8 +75,17 @@ OOF = RUN / "oof_v2.csv"
 META = RUN / "run_meta.json"
 CARD = ROOT / "experiments" / "classification_v2" / "model_card.json"
 
-#: Screening misses cost more than false alarms. Same target as v1.
+#: Screening misses cost more than false alarms. Same target as v1; the owner
+#: weighed 95% and kept 90%, since a 95% pooled cut (0.54) refers more healthy
+#: patients on every source.
 TARGET_SENSITIVITY = 0.90
+REVISION = 2
+#: Slack around the observed score range, in grades, before an output counts
+#: as a model failure (classifier.SCORE_RANGE).
+RANGE_MARGIN = 1.0
+#: Any selection score beyond this is a runaway output, not a severity; the
+#: fit refuses to run on one rather than let it bend the calibration.
+SANITY_LIMIT = 10.0
 #: Candidate cut positions: midpoints between adjacent distinct scores, thinned
 #: to this many quantiles. Finer than any boundary QWK can resolve at n~2,500.
 GRID = 600
@@ -136,10 +165,28 @@ def fit_cuts(raw: np.ndarray, grades: np.ndarray) -> np.ndarray:
 
 
 def main() -> None:
-    raw, grades, _ = load(TUNE)
+    t_raw, t_grades, _ = load(TUNE)
     meta = json.loads(META.read_text()) if META.exists() else {}
+    excluded = set(meta.get("excluded_members", []))
+    o_raw, o_grades, o_rows = load(OOF)
+    keep = np.array([int(r["fold"]) not in excluded for r in o_rows])
+    o_raw, o_grades = o_raw[keep], o_grades[keep]
+    o_rows = [r for r, k in zip(o_rows, keep) if k]
+    print(f"out-of-fold rows of excluded members {sorted(excluded)} dropped: {int((~keep).sum())}")
+    o_src = np.array(["APTOS train (out-of-fold)" if r["source"] == "aptos"
+                      else "DDR train (out-of-fold)" for r in o_rows])
+    raw = np.concatenate([o_raw, t_raw])
+    grades = np.concatenate([o_grades, t_grades])
+    source = np.concatenate([o_src, np.full(len(t_raw), "DDR valid (ensemble)")])
+    if np.abs(raw).max() > SANITY_LIMIT:
+        sys.exit(f"selection scores reach {np.abs(raw).max():.1f}: a member is diverging; "
+                 "find it before fitting anything")
     referable = (grades >= REFERABLE_FROM_GRADE).astype(float)
-    print(f"tune set: {len(raw)} DDR valid images, referable prevalence {referable.mean():.3f}")
+    print(f"selection set: {len(raw)} images, referable prevalence {referable.mean():.3f}")
+    names = list(dict.fromkeys(source))
+    for g in range(5):
+        print(f"  grade {g} median score  " + "   ".join(
+            f"{n.split(' (')[0]} {np.median(raw[(source == n) & (grades == g)]):+.2f}" for n in names))
 
     cuts = fit_cuts(raw, grades)
     pred = np.digitize(raw, cuts)
@@ -148,20 +195,22 @@ def main() -> None:
     p = 1.0 / (1.0 + np.exp(-(a * raw + b)))
     temperature = fit_temperature(grade_logits(raw, cuts), grades)
 
-    # OOF scores come from single members, not the ensemble, so the fitted cuts
-    # do not strictly apply to them. Only threshold-free numbers are reported.
-    oof = {}
-    if OOF.exists():
-        o_raw, o_grades, o_rows = load(OOF)
-        sources = np.array([r["source"] for r in o_rows])
-        for s in sorted(set(sources)):
-            sel = sources == s
-            oof[s] = {"n": int(sel.sum()),
-                      "referable_roc_auc": round(roc_auc(o_raw[sel], (o_grades[sel] >= 2).astype(int)), 6)}
+    # In-sample, per source: shows how far one cut can serve sources that
+    # disagree, which a pooled figure would hide.
+    by_source = {n: summarise(grades[source == n], pred[source == n], raw[source == n])
+                 for n in names}
+    for n in names:
+        sel = source == n
+        by_source[n]["n"] = int(sel.sum())
+        by_source[n]["highest_cut_reaching_target"] = float(np.sort(
+            raw[sel & (referable == 1)])[int(np.floor((1 - TARGET_SENSITIVITY)
+                                                       * (sel & (referable == 1)).sum()))])
 
     card = {
         "model": meta.get("model", "efficientnet_b3-ordinal-ens5-hflip"),
-        "onnx": "dr_effnetb3_ordinal_ens5.onnx",
+        "onnx": f"dr_effnetb3_ordinal_ens{meta['model'].split('-ens')[1].split('-')[0]}.onnx",
+        "excluded_members": sorted(excluded),
+        "score_range": [round(float(raw.min()) - RANGE_MARGIN, 3), round(float(raw.max()) + RANGE_MARGIN, 3)],
         "image_size": meta.get("image_size", 512),
         "preprocessing": meta.get("preprocessing", "PIL decode, ben-graham circle-crop + gaussian subtraction"),
         "trained_on": "APTOS 2019 train (3,662) + DDR train split (grades 0-4), 5-fold, EMA",
@@ -175,15 +224,24 @@ def main() -> None:
             "reliability": reliability(p, referable),
         },
         "fitted_on": {
-            "split": "DDR official valid, grades 0-4",
+            "split": "Pooled selection set: APTOS train + DDR train (out-of-fold) + DDR official valid (ensemble), grades 0-4",
             "n": int(len(raw)),
             "note": ("Cut points and calibration are fitted on these images, so the "
                      "metrics below are in-sample for the operating point. The "
                      "held-out figures are the DDR test, IDRiD and Messidor-2 records."),
             "metrics": summarise(grades, pred, raw),
+            "by_source": by_source,
         },
-        "oof_diagnostics": oof,
         "target_sensitivity": TARGET_SENSITIVITY,
+        "revision": {
+            "number": REVISION,
+            "post_hoc": True,
+            "previous": "Revision 1 fitted on DDR official valid alone; its card and records are in experiments/validation/v2_first_fit/.",
+            "reason": ("Revision 1 over-referred on IDRiD and Messidor-2. On the selection data, the "
+                       "sources disagree about where a 90%-sensitive cut sits, so a single-source fit "
+                       "carried that source's quirks. Chosen after the external results were seen, so "
+                       "the external figures under this revision are post-hoc."),
+        },
         "run": {k: meta[k] for k in ("config", "counts", "versions", "timings", "onnx_parity") if k in meta},
         "caveat": ("Benchmark performance on public datasets. Not clinical validation, "
                    "and not a claim of performance in deployment."),
@@ -197,8 +255,10 @@ def main() -> None:
           f"   AUC {m['referable']['roc_auc']:.4f}")
     print(f"Platt a={a:.4f} b={b:.4f}   ECE cv {card['calibration']['ece_cross_validated']:.4f}"
           f"   temperature {temperature:.4f}")
-    for s, d in oof.items():
-        print(f"OOF {s:6} n={d['n']:5}  referable AUC {d['referable_roc_auc']:.4f}")
+    for n, d in by_source.items():
+        r = d["referable"]
+        print(f"  {n:28} n={d['n']:5}  sens {r['sensitivity']:.3f}  spec {r['specificity']:.3f}"
+              f"  AUC {r['roc_auc']:.3f}  (own 90% cut {d['highest_cut_reaching_target']:.3f})")
     print(f"wrote {CARD.relative_to(ROOT)}")
 
 

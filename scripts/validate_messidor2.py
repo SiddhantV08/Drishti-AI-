@@ -35,7 +35,7 @@ sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "scripts")]
 from app.contract import GRADE_LABELS, REFERABLE_FROM_GRADE  # noqa: E402
 from app.services import classifier, quality  # noqa: E402
 from fit_calibration import ece  # noqa: E402
-from validate_idrid import preprocess_signature, summarise  # noqa: E402
+from validate_idrid import preprocess_signature, save_scores, summarise  # noqa: E402
 
 IMAGES = ROOT / "local-data" / "messidor2" / "IMAGES"
 GRADES = ROOT / "local-data" / "messidor2-grades" / "messidor_data.csv"
@@ -67,7 +67,7 @@ def main() -> None:
     rows, ungradable = load()
     print(f"{len(rows)} graded images ({ungradable} adjudicated ungradable, excluded)")
 
-    raw, truth, pred, gated = [], [], [], 0
+    raw, truth, pred, gated, out_of_range, ids = [], [], [], 0, 0, []
     started = time.time()
     for i, (path, grade) in enumerate(rows, 1):
         img = Image.open(path).convert("RGB")
@@ -75,6 +75,8 @@ def main() -> None:
         if quality.assess_quality(img).status.value == "ungradable":
             gated += 1
         out = classifier.predict_dr(img)
+        out_of_range += not out["in_range"]
+        ids.append(Path(path).name)
         raw.append(out["raw_logit"])
         pred.append(out["grade"])
         truth.append(grade)
@@ -83,6 +85,7 @@ def main() -> None:
             print(f"  {i}/{len(rows)}  {rate:.2f}s/image  eta {rate * (len(rows) - i) / 60:.1f}m")
 
     raw, truth, pred = np.array(raw), np.array(truth), np.array(pred)
+    save_scores("messidor2_v2" if classifier.IS_V2 else "messidor2_v1", ids, truth, raw)
     if len(set(pred.tolist())) == 1:
         sys.exit("every image received the same grade - the network did not load")
 
@@ -105,6 +108,9 @@ def main() -> None:
         "excluded_ungradable": ungradable,
         "metrics": summarise(truth, pred, raw),
         "missed_referable_by_grade": by_grade,
+        "model_out_of_range": {"n": out_of_range, "of": len(rows),
+                               "note": "Graded anyway here, as published results are; "
+                                       "the product would withhold the grade."},
         "quality_gate": {"would_refuse": gated, "of": len(rows),
                          "note": "Observed, not applied, so the figures stay comparable."},
         "calibration_transfer": {"ece": round(ece(p, referable), 6),

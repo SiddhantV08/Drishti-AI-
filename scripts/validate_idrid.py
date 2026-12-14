@@ -87,6 +87,19 @@ def probe_image() -> Image.Image:
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
+#: Every image's score, kept locally (not committed) so a later change of cut
+#: points can be evaluated without re-running every image.
+SCORES_DIR = ROOT / "local-data" / "validation-scores"
+
+
+def save_scores(name: str, ids: list, truth, raw) -> None:
+    SCORES_DIR.mkdir(parents=True, exist_ok=True)
+    with (SCORES_DIR / f"{name}.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "label", "raw"])
+        w.writerows(zip(ids, (int(t) for t in truth), (float(r) for r in raw)))
+
+
 def preprocess_signature() -> list[list[float]]:
     """An 8x8 mean-pooled fingerprint of `classifier.preprocess` on that probe."""
     out = classifier.preprocess(probe_image())
@@ -174,7 +187,7 @@ def main() -> None:
     rows += [(p, g, "test") for p, g in load_split("test")]
     print(f"{len(rows)} images")
 
-    raw, truth, pred, split, gated = [], [], [], [], 0
+    raw, truth, pred, split, gated, out_of_range, ids = [], [], [], [], 0, 0, []
     started = time.time()
     for i, (path, grade, which) in enumerate(rows, 1):
         img = Image.open(path).convert("RGB")
@@ -186,6 +199,8 @@ def main() -> None:
             gated += 1
 
         out = classifier.predict_dr(img)
+        out_of_range += not out["in_range"]
+        ids.append(f"{which}/{Path(path).name}")
         raw.append(out["raw_logit"])
         pred.append(out["grade"])
         truth.append(grade)
@@ -197,6 +212,7 @@ def main() -> None:
 
     raw = np.array(raw)
     truth = np.array(truth)
+    save_scores(RECORD_NAME.removesuffix(".json"), ids, truth, raw)
     pred = np.array(pred)
     split = np.array(split)
 
@@ -220,6 +236,9 @@ def main() -> None:
             "all": summarise(truth, pred, raw),
             "official_test": summarise(truth[official], pred[official], raw[official]),
         },
+        "model_out_of_range": {"n": out_of_range, "of": len(rows),
+                               "note": "Graded anyway here, as published results are; "
+                                       "the product would withhold the grade."},
         "quality_gate": {
             "would_refuse": gated,
             "of": len(rows),

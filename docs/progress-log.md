@@ -326,3 +326,31 @@ into the app. Closing Edge and other apps first gives training more headroom.
   model. Each validator crashed once at its last step before the fix.
 - **Open decision for the owner:** where the referral cut should sit. See the
   summary given in the session; nothing was refitted.
+
+## Dec 14, night: operating point revision 2 and the fold 2 failure
+
+- **Owner's decision:** refit the referral cut on a pooled, multi-source
+  selection set (option 2), reported as a post-hoc revision; target kept at
+  90% sensitivity (95% would pull the pooled cut to 0.54 and refer more
+  healthy patients on every source). Revision 1's card and records are kept
+  in `experiments/validation/v2_first_fit/`.
+- **Why the sources disagree:** the highest 90%-sensitive cut is 1.62 on APTOS,
+  0.71 on DDR train and 0.77 on DDR valid. Grade 1 scores 1.63 on APTOS but
+  0.5 on DDR. One cut cannot fit every source; the pooled one is a compromise.
+  DDR's date-named photos are 0% referable in train *and* valid but 34% in
+  test, so no allowed selection set can fix v2's DDR-test misses there.
+- **Found a real model defect while refitting.** The first pooled Platt fit
+  came out flat (slope 1.0, ECE 0.168). Cause: five of ~16,000 images scored
+  33 to 3,360. Traced to fold 2's network alone: on DDR train 007-2309-100
+  (grade 0, an ordinary photo that passes the quality gate) it outputs 4,223
+  where the other four give 0.5-1.3; activations blow up from block 4 onward.
+  Fold 2 was also the weakest member (OOF QWK 0.834).
+- **Fix 1: ship four members.** `train_v2.py` now excludes fold 2, writes every
+  member's score on DDR valid and test (`member_scores.csv`), and exports
+  `dr_effnetb3_ordinal_ens4.onnx`. Kaggle version 10 re-scores with no
+  training. Fold 2's out-of-fold rows are dropped from the selection set.
+- **Fix 2: an app guard.** A score outside the card's fitted range gives the
+  eye no grade and a "needs ophthalmologist grading" flag; such an eye can
+  never let the patient be called non-referable. Three tests pin it.
+- **Validators** now save every image's score locally and count out-of-range
+  outputs.
