@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 180" width="1280" height="180"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 190" width="1280" height="190"
      role="img" aria-label="Capture, check, grade, explain, refer">
   <style>
     .rise { animation: rise .8s ease-out backwards; }
@@ -8,42 +8,41 @@
                          92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-  <rect width="1280" height="180" fill="#0d1117"/>
-  <path d="M148,56 L1132,56" stroke="#2a313b" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <path d="M154,56 L358,56" stroke="#2a313b" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M410,56 L614,56" stroke="#2a313b" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M666,56 L870,56" stroke="#2a313b" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M922,56 L1126,56" stroke="#2a313b" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
   <g class="rise" style="animation-delay:0.20s">
-    <circle cx="128" cy="56" r="17" fill="#0d1117" stroke="#f2efe9" stroke-width="2"/>
+    <circle cx="128" cy="56" r="17" fill="none" stroke="#f2efe9" stroke-width="2"/>
     <text x="128" y="62" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="17" fill="#f2efe9">1</text>
-    <text x="128" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="24" fill="#f2efe9">Capture</text>
-    <text x="128" y="140" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">a health worker photographs</text>
-    <text x="128" y="160" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">each eye at the clinic</text>
+    <text x="128" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="30" fill="#f2efe9">Capture</text>
+    <text x="128" y="146" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">a health worker photographs</text>
+    <text x="128" y="170" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">each eye at the clinic</text>
   </g>
   <g class="rise" style="animation-delay:0.38s">
-    <circle cx="384" cy="56" r="17" fill="#0d1117" stroke="#f2efe9" stroke-width="2"/>
+    <circle cx="384" cy="56" r="17" fill="none" stroke="#f2efe9" stroke-width="2"/>
     <text x="384" y="62" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="17" fill="#f2efe9">2</text>
-    <text x="384" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="24" fill="#f2efe9">Check</text>
-    <text x="384" y="140" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">blurred or dark photos are</text>
-    <text x="384" y="160" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">refused, never graded</text>
+    <text x="384" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="30" fill="#f2efe9">Check</text>
+    <text x="384" y="146" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">blurred or dark photos are</text>
+    <text x="384" y="170" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">refused, never graded</text>
   </g>
   <g class="rise" style="animation-delay:0.56s">
-    <circle cx="640" cy="56" r="17" fill="#0d1117" stroke="#c9552e" stroke-width="2"/>
+    <circle cx="640" cy="56" r="17" fill="none" stroke="#c9552e" stroke-width="2"/>
     <text x="640" y="62" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="17" fill="#c9552e">3</text>
-    <text x="640" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="24" fill="#f2efe9">Grade</text>
-    <text x="640" y="140" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">four networks agree on</text>
-    <text x="640" y="160" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">a severity from 0 to 4</text>
+    <text x="640" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="30" fill="#f2efe9">Grade</text>
+    <text x="640" y="146" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">four networks agree on</text>
+    <text x="640" y="170" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">a severity from 0 to 4</text>
   </g>
   <g class="rise" style="animation-delay:0.74s">
-    <circle cx="896" cy="56" r="17" fill="#0d1117" stroke="#f2efe9" stroke-width="2"/>
+    <circle cx="896" cy="56" r="17" fill="none" stroke="#f2efe9" stroke-width="2"/>
     <text x="896" y="62" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="17" fill="#f2efe9">4</text>
-    <text x="896" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="24" fill="#f2efe9">Explain</text>
-    <text x="896" y="140" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">lesions, vessels and disc</text>
-    <text x="896" y="160" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">are mapped on the photo</text>
+    <text x="896" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="30" fill="#f2efe9">Explain</text>
+    <text x="896" y="146" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">lesions, vessels and disc</text>
+    <text x="896" y="170" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">are mapped on the photo</text>
   </g>
   <g class="rise" style="animation-delay:0.92s">
-    <circle cx="1152" cy="56" r="17" fill="#0d1117" stroke="#c9552e" stroke-width="2"/>
+    <circle cx="1152" cy="56" r="17" fill="none" stroke="#c9552e" stroke-width="2"/>
     <text x="1152" y="62" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="17" fill="#c9552e">5</text>
-    <text x="1152" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="24" fill="#f2efe9">Refer</text>
-    <text x="1152" y="140" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">urgent patients reach</text>
-    <text x="1152" y="160" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9aa3ae">the specialist first</text>
+    <text x="1152" y="112" text-anchor="middle" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="30" fill="#f2efe9">Refer</text>
+    <text x="1152" y="146" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">urgent patients reach</text>
+    <text x="1152" y="170" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#9aa3ae">the specialist first</text>
   </g>
   <circle class="travel" r="5" fill="#c9552e"/>
 </svg>

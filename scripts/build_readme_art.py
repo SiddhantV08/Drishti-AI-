@@ -173,15 +173,15 @@ def stats(name: str, t: dict) -> str:
         bar = CLEAR if h.get("good") else RETINA
         cards.append(f"""
   <g class="rise" style="animation-delay:{delay:.2f}s">
-    <rect x="{x}" y="8" width="302" height="148" rx="14" fill="{t['card']}" stroke="{t['rule']}"/>
-    <text x="{x + 24}" y="70" font-family="{SERIF}" font-size="44" fill="{t['ink']}">{h['value']}</text>
-    <text x="{x + 24}" y="100" font-family="{SANS}" font-size="16" fill="{t['ink']}">{h['label']}</text>
-    <text x="{x + 24}" y="122" font-family="{SANS}" font-size="13.5" fill="{t['muted']}">{h['sub']}</text>
-    <rect x="{x + 24}" y="136" width="254" height="4" rx="2" fill="{t['rule']}"/>
-    <rect class="fill" style="animation-delay:{delay + .4:.2f}s" x="{x + 24}" y="136"
+    <rect x="{x}" y="8" width="302" height="156" rx="14" fill="{t['card']}" stroke="{t['rule']}"/>
+    <text x="{x + 24}" y="70" font-family="{SERIF}" font-size="50" fill="{t['ink']}">{h['value']}</text>
+    <text x="{x + 24}" y="104" font-family="{SANS}" font-size="20" fill="{t['ink']}">{h['label']}</text>
+    <text x="{x + 24}" y="128" font-family="{SANS}" font-size="16" fill="{t['muted']}">{h['sub']}</text>
+    <rect x="{x + 24}" y="144" width="254" height="4" rx="2" fill="{t['rule']}"/>
+    <rect class="fill" style="animation-delay:{delay + .4:.2f}s" x="{x + 24}" y="144"
           width="{254 * h['fill']:.1f}" height="4" rx="2" fill="{bar}"/>
   </g>""")
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 164" width="1280" height="164"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 172" width="1280" height="172"
      role="img" aria-label="Headline results on external test sets">
   <style>
     .rise {{ animation: rise .8s ease-out backwards; }}
@@ -210,14 +210,17 @@ def pipeline(name: str, t: dict) -> str:
         colour = RETINA if title in ("Grade", "Refer") else t["ink"]
         stations.append(f"""
   <g class="rise" style="animation-delay:{0.2 + i * 0.18:.2f}s">
-    <circle cx="{x}" cy="56" r="17" fill="{t['bg']}" stroke="{colour}" stroke-width="2"/>
+    <circle cx="{x}" cy="56" r="17" fill="none" stroke="{colour}" stroke-width="2"/>
     <text x="{x}" y="62" text-anchor="middle" font-family="{SERIF}" font-size="17" fill="{colour}">{i + 1}</text>
-    <text x="{x}" y="112" text-anchor="middle" font-family="{SERIF}" font-size="24" fill="{t['ink']}">{title}</text>
-    <text x="{x}" y="140" text-anchor="middle" font-family="{SANS}" font-size="14.5" fill="{t['muted']}">{a}</text>
-    <text x="{x}" y="160" text-anchor="middle" font-family="{SANS}" font-size="14.5" fill="{t['muted']}">{b}</text>
+    <text x="{x}" y="112" text-anchor="middle" font-family="{SERIF}" font-size="30" fill="{t['ink']}">{title}</text>
+    <text x="{x}" y="146" text-anchor="middle" font-family="{SANS}" font-size="18" fill="{t['muted']}">{a}</text>
+    <text x="{x}" y="170" text-anchor="middle" font-family="{SANS}" font-size="18" fill="{t['muted']}">{b}</text>
   </g>""")
     path = f"M{xs[0] + 20},56 L{xs[-1] - 20},56"
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 180" width="1280" height="180"
+    gaps = "".join(
+        f'<path d="M{a + 26},56 L{b - 26},56" stroke="{t["rule"]}" stroke-width="2" '
+        f'stroke-dasharray="2 7" stroke-linecap="round"/>' for a, b in zip(xs, xs[1:]))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 190" width="1280" height="190"
      role="img" aria-label="Capture, check, grade, explain, refer">
   <style>
     .rise {{ animation: rise .8s ease-out backwards; }}
@@ -227,8 +230,7 @@ def pipeline(name: str, t: dict) -> str:
                          92% {{ opacity: 1; }} 100% {{ offset-distance: 100%; opacity: 0; }} }}
     {REDUCED}
   </style>
-  <rect width="1280" height="180" fill="{t['bg']}"/>
-  <path d="{path}" stroke="{t['rule']}" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>{''.join(stations)}
+  {gaps}{''.join(stations)}
   <circle class="travel" r="5" fill="{RETINA}"/>
 </svg>
 """
