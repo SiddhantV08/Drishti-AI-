@@ -428,6 +428,29 @@ into the app. Closing Edge and other apps first gives training more headroom.
   dedicated disc model trained on more cameras (e.g. REFUGE, ORIGA, PAPILA);
   whether those datasets may be used is the owner's call.
 
+### Dec 15: models released, PR opened, dedicated optic disc model
+- **GitHub release `models-v2`** (owner approved): grader v2 (4 models), v1,
+  lesions, vessels, and later the optic disc model; each downloaded back and
+  checked by SHA-256. README and CLAUDE.md point at it.
+- **Branch `ai/lesions` pushed, PR #1 opened** (owner approved), after a scan
+  for secrets, data and large files.
+- **Optic disc datasets:** REFUGE, PAPILA, ORIGA and G1020 have no clear
+  licence for a public project (PAPILA's records disagree: GPL 3.0 vs
+  CC BY-NC-ND 3.0). Not used.
+- **Dedicated disc model instead:** a whole-retina U-Net (EfficientNet-B0,
+  512 px) on IDRiD's 54 masks (44 train, 10 selection), with heavy colour,
+  exposure and blur augmentation. Best selection Dice 0.952.
+- **First test run:** IDRiD test Dice 0.930 vs 0.965 for the old channel,
+  because one disc (IDRiD_66) was found but rejected: the app judged its shape
+  on the retina squeezed to a square (0.59, real 0.74). Fixed to use the
+  photograph's proportions and re-ran (post-hoc fix, stated in the README).
+- **After the fix:** IDRiD test Dice 0.966 (old 0.965), worst image 0.853
+  (old 0.834); Messidor-2 disc drawn on 120/120 of the earlier sample (old
+  103/120) and 1,735/1,744 overall. A 60-photo contact sheet checked by eye:
+  every outline present and nearly all on the disc. Shipped.
+- **Hosted demo prepared:** banner, IDRiD sample patients, `deploy/space/`
+  and `scripts/build_space.py` for a Hugging Face Space (Hyper-21/drishti-ai).
+
 ### Next step (resume here)
 Phases 1-5 are complete. Remaining is Phase 6: final README read-through,
 hosting decision (needs the owner: dataset licences for a public demo), demo

@@ -19,7 +19,8 @@ completed as an independent project.
 | DR grading | Four EfficientNet-B3 networks (cross-validation models, each averaged with its mirror image) with an ordinal regression head: one continuous severity score cut at four fitted boundaries, so grade and referral can never disagree. A score outside the range real photographs produce withholds the grade and asks for an ophthalmologist |
 | Calibrated referral probability | Platt scaling on held-out predictions; its error is measured on every external set rather than assumed |
 | Explanation | Grad-CAM computed from the ONNX graph without gradients, labelled as influence, not lesion evidence |
-| Lesion segmentation | U-Net (EfficientNet-B3) for microaneurysms, haemorrhages, hard and soft exudates, plus the optic disc |
+| Lesion segmentation | U-Net (EfficientNet-B3) for microaneurysms, haemorrhages, hard and soft exudates |
+| Optic disc | Whole-retina U-Net (EfficientNet-B0), trained under heavy colour and exposure variation for cameras it has not seen |
 | Vessel segmentation | U-Net (EfficientNet-B3) trained on FIVES |
 | Patient-level fusion | The worse eye drives grade, referral and priority |
 | Specialist review queue | Urgent cases first; the ophthalmologist confirms, overrides or requests a recapture |
@@ -127,6 +128,27 @@ optic disc, so the disc is scored on IDRiD only.
 | Soft exudates | 0.553 | 0.659 | 0.411 | 0.502 |
 | Optic disc | 0.987 | 0.963 | - | - |
 <!-- /gen:lesions -->
+
+### Optic disc
+
+The lesion network's disc output learned from 512-px tiles of IDRiD photographs,
+one camera, and on other cameras it often fired across ordinary retina. The app
+now uses a dedicated U-Net that sees the whole retina at once, trained on the
+same 54 IDRiD masks under heavy colour, exposure and blur variation. It is
+scored on IDRiD's 27 test images (an image with no disc drawn scores 0) and
+checked for how often it finds a disc on Messidor-2. The first test run showed
+one IDRiD disc rejected by the app's shape check, which judged shape on the
+retina squeezed to a square; the check was corrected to use the photograph's
+own proportions and the test re-run, so the figures below are after that fix.
+
+<!-- gen:disc -->
+| Optic disc | IDRiD test Dice | IDRiD test IoU | IDRiD disc drawn | Messidor-2 disc drawn (sample) |
+|---|---|---|---|---|
+| Dedicated whole-retina model (shipped) | 0.966 | 0.936 | 27/27 | 120/120 |
+| Lesion network's disc channel (before) | 0.965 | 0.933 | 27/27 | 103/120 |
+
+On all 1744 Messidor-2 photographs a disc is drawn on 1735. Messidor-2 has no disc masks, so these counts show how often a disc is drawn, not whether it is in the right place.
+<!-- /gen:disc -->
 
 ### Vessel segmentation
 
@@ -254,10 +276,11 @@ docs/progress-log.md        what was done, when, and why
 - Grad-CAM shows which regions influenced the grade; it does not prove a lesion
   is present.
 - Lesion counts are detector output. Neovascularization is not assessed.
-- The optic disc output learned from IDRiD's 54 training masks, all from one
-  camera. On other cameras it is shown only when it finds one disc-shaped
-  region, so it is sometimes absent and occasionally outlines the wrong spot.
-  It is display context only; nothing downstream uses it.
+- The optic disc model learned from IDRiD's 54 training masks, all from one
+  camera, with colour and exposure variation standing in for other cameras.
+  It is shown only when it finds one disc-shaped region; on other cameras it
+  can still occasionally outline the wrong spot. It is display context only;
+  nothing downstream uses it.
 - The referral probability's calibration drifts on new populations; the drift
   is measured above, not hidden.
 - The deployment simulation's staffing, bandwidth and timing figures are

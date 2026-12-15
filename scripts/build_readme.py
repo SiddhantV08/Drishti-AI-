@@ -136,6 +136,25 @@ def lesions() -> str:
                   f"DDR test AUPR (n={n['ddr_test']})", "DDR Dice"], rows)
 
 
+def disc() -> str:
+    card = load(EXP / "optic_disc" / "disc_card.json")
+    if not card or "test" not in card:
+        return f"Optic disc model {PENDING}."
+    new, old, m = (card["test"]["idrid"], card["test"]["idrid_lesion_channel_baseline"],
+                   card["test"]["messidor2"])
+    rows = [
+        ["Dedicated whole-retina model (shipped)", num(new["dice_mean"]), num(new["iou_mean"]),
+         f"{new['drawn']}/{new['n']}", f"{m['sample_120_drawn']}/120"],
+        ["Lesion network's disc channel (before)", num(old["dice_mean"]), num(old["iou_mean"]),
+         f"{old['drawn']}/{old['n']}", f"{m['sample_120_drawn_lesion_channel']}/120"],
+    ]
+    return (table(["Optic disc", "IDRiD test Dice", "IDRiD test IoU", "IDRiD disc drawn",
+                   "Messidor-2 disc drawn (sample)"], rows)
+            + f"\n\nOn all {m['all_n']} Messidor-2 photographs a disc is drawn on "
+            f"{m['all_drawn']}. Messidor-2 has no disc masks, so these counts show how often "
+            "a disc is drawn, not whether it is in the right place.")
+
+
 def vessels() -> str:
     card = load(EXP / "vessels" / "vessel_card.json")
     if not card:
@@ -206,7 +225,7 @@ def ablation() -> str:
 
 BLOCKS = {"grading": grading, "external": external, "misses": misses,
           "calibration": calibration, "lesions": lesions, "vessels": vessels,
-          "simulation": simulation, "ablation": ablation}
+          "simulation": simulation, "ablation": ablation, "disc": disc}
 
 
 def render(text: str) -> str:

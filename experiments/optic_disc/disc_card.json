@@ -1,0 +1,63 @@
+{
+  "model": "unet-efficientnet-b0-optic-disc",
+  "onnx": "optic_disc_unet_b0.onnx",
+  "size": 512,
+  "threshold": 0.5,
+  "normalisation": {
+    "mean": [
+      123.67500305175781,
+      116.27999877929688,
+      103.52999877929688
+    ],
+    "std": [
+      58.39500045776367,
+      57.12000274658203,
+      57.375
+    ]
+  },
+  "trained_on": "IDRiD segmentation training set: 44 images (+10 for checkpoint selection)",
+  "selection": {
+    "ids": [
+      "IDRiD_10",
+      "IDRiD_17",
+      "IDRiD_20",
+      "IDRiD_22",
+      "IDRiD_29",
+      "IDRiD_31",
+      "IDRiD_32",
+      "IDRiD_40",
+      "IDRiD_45",
+      "IDRiD_49"
+    ],
+    "dice": 0.9515
+  },
+  "reference": {
+    "image": "838c87c63422.png",
+    "mean_prob": 0.010451,
+    "above_threshold": 2709
+  },
+  "test": {
+    "idrid": {
+      "n": 27,
+      "drawn": 27,
+      "dice_mean": 0.9663,
+      "dice_min": 0.8528,
+      "iou_mean": 0.9357,
+      "note": "IDRiD official test split, full resolution; none drawn scores 0."
+    },
+    "idrid_lesion_channel_baseline": {
+      "n": 27,
+      "drawn": 27,
+      "dice_mean": 0.9648,
+      "dice_min": 0.8342,
+      "iou_mean": 0.9333
+    },
+    "messidor2": {
+      "sample_120_drawn": 120,
+      "sample_120_drawn_lesion_channel": 103,
+      "all_drawn": 1735,
+      "all_n": 1744,
+      "note": "No disc masks exist for Messidor-2: this counts how often a disc is drawn, not whether it is in the right place."
+    }
+  }
+}
