@@ -53,7 +53,7 @@ cd frontend && npm run build     # tsc -b && vite build (the type check)
 Untracked artifacts that tests and the demo depend on:
 
 ```bash
-gh release download model-v1 --dir matlab/models   # ONNX weights
+gh release download models-v2 --dir matlab/models  # all ONNX weights
 python scripts/fetch_demo_images.py                 # six APTOS demo captures
 python scripts/fetch_calibration_images.py          # quality-gate fit set
 ```

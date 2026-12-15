@@ -218,7 +218,7 @@ silent), and each is fetched by a script in `scripts/`:
 |---|---|
 | Demo photographs | `python scripts/fetch_demo_images.py` |
 | Guideline library for the assistant | `python scripts/build_rag_library.py` |
-| Grading v1 weights | GitHub release `model-v1` into `matlab/models/` |
+| All model weights (grading v1 and v2, lesions, vessels) | `gh release download models-v2 --dir matlab/models` |
 | Training and validation data | `scripts/fetch_*.py`; Kaggle credentials required |
 
 ## Data and credits
