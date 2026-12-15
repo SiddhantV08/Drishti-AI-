@@ -16,7 +16,7 @@ completed as an independent project.
 | Stage | How |
 |---|---|
 | Image quality gate | Focus, illumination and field-of-view scores; borderline photographs get one enhancement attempt (CLAHE); an ungradable photograph is never graded and is sent back for recapture |
-| DR grading | EfficientNet with an ordinal regression head: one continuous severity score cut at four fitted boundaries, so grade and referral can never disagree |
+| DR grading | Four EfficientNet-B3 networks (cross-validation models, each averaged with its mirror image) with an ordinal regression head: one continuous severity score cut at four fitted boundaries, so grade and referral can never disagree. A score outside the range real photographs produce withholds the grade and asks for an ophthalmologist |
 | Calibrated referral probability | Platt scaling on held-out predictions; its error is measured on every external set rather than assumed |
 | Explanation | Grad-CAM computed from the ONNX graph without gradients, labelled as influence, not lesion evidence |
 | Lesion segmentation | U-Net (EfficientNet-B3) for microaneurysms, haemorrhages, hard and soft exudates, plus the optic disc |
