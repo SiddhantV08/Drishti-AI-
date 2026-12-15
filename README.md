@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="#about">About</a> &nbsp;·&nbsp;
   <a href="#results">Results</a> &nbsp;·&nbsp;
   <a href="#run-it">Run it</a> &nbsp;·&nbsp;
   <a href="#limitations">Limitations</a> &nbsp;·&nbsp;
@@ -14,11 +15,28 @@
 
 <br>
 
-A health worker in a rural clinic photographs a diabetic patient's retina.
-Drishti-AI checks the photograph can be read, grades diabetic retinopathy (DR)
-from 0 to 4, shows the evidence behind the grade, writes a printable report, and
-puts the patients who need an eye specialist in front of one, most urgent first.
-It never replaces the ophthalmologist: every referral is theirs to confirm.
+## About
+
+**The problem.** Diabetic retinopathy (DR) damages the retina silently and is a major
+cause of preventable blindness in India. Catching it needs a retinal
+photograph read by an eye specialist, and rural districts have far too few.
+
+**What Drishti-AI does.** A health worker photographs each eye; the system then:
+
+- **Checks the photograph** for focus, lighting and framing, and asks for a
+  retake instead of guessing when it can't be read.
+- **Grades DR from 0 to 4** by averaging four neural networks, and gives a
+  calibrated chance that the patient needs a specialist.
+- **Shows its evidence:** lesions, blood vessels and the optic disc mapped on the
+  photograph, plus the regions that drove the grade.
+- **Triages:** the worse eye decides, and urgent patients go to the top of the
+  specialist's queue.
+- **Reports:** a printable PDF for the patient's file, and cited answers from
+  Indian clinical guidelines for the health worker.
+
+**What it does not do.** It never diagnoses on its own: every referral is the
+ophthalmologist's to confirm or override. It is a research project tested on
+public datasets, not a medical device.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-dark.svg">
