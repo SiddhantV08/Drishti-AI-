@@ -1,10 +1,13 @@
 """FastAPI application for the DR screening platform."""
 
 import io
+import os
+from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from . import db
@@ -165,3 +168,16 @@ def asset(filename: str) -> FileResponse:
     if not path.is_file() or ASSET_DIR.resolve() not in path.parents:
         raise HTTPException(404, "Asset not found.")
     return FileResponse(path)
+
+
+# --- Hosted demo ----------------------------------------------------------------
+# Off unless the environment points at the built UI. The public demo runs the API
+# and the UI as one service, so the browser calls the API on its own origin and
+# the CORS list above does not have to name the host. Mounted last, so every API
+# route above still wins.
+_static = os.environ.get("DRISHTI_STATIC")
+_samples = os.environ.get("DRISHTI_SAMPLES")
+if _samples and Path(_samples).is_dir():
+    app.mount("/samples", StaticFiles(directory=_samples), name="samples")
+if _static and Path(_static).is_dir():
+    app.mount("/", StaticFiles(directory=_static, html=True), name="ui")
