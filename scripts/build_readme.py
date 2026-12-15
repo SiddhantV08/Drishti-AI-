@@ -167,9 +167,46 @@ def simulation() -> str:
             "from India's National DR Survey 2015-19; staffing and timing are assumed.")
 
 
+ABLATION_LABELS = {
+    "full": "Shipped pipeline",
+    "naive_rounding": "Rounded scores instead of fitted cut points",
+    "nearest_centre_argmax": "Nearest grade centre instead of interval rule",
+    "clahe_into_classifier": "CLAHE-enhanced image into the classifier",
+    "original": "Shipped pipeline (photo as captured)",
+}
+
+NOT_MEASURED = {
+    "five_class_softmax_head": "ordinal head against a 5-class softmax head (needs a second network)",
+    "mirror_test_time_augmentation": "removing the mirror averaging (it is inside every recorded score)",
+}
+
+
+def ablation() -> str:
+    rec = load(EXP / "ablation" / "ablation.json")
+    if not rec:
+        return f"Ablation {PENDING}."
+    sets = [("DDR test (locked)", rec["decision_rule"])] + [
+        ({"idrid": "IDRiD", "messidor2": "Messidor-2"}.get(k, k), v)
+        for k, v in rec["input"].items()]
+    rows = []
+    for label, sec in sets:
+        for name, v in sec["variants"].items():
+            r = v["referable"]
+            what = ABLATION_LABELS.get(name) or (
+                f"One model alone (member {name[-1]})" if name.startswith("single_member_")
+                else f"Five models, member {name[-1]} added back" if name.startswith("ensemble_with_")
+                else name)
+            rows.append([label, what, str(v["n"]), num(v["qwk"]), pct(r["sensitivity"]),
+                         pct(r["specificity"]), num(r["roc_auc"])])
+    return (table(["Images", "Variant", "n", "QWK", "Referable sensitivity", "Specificity",
+                   "ROC-AUC"], rows)
+            + "\n\nRows are compared only within the same image set. Not measured: "
+            + "; ".join(NOT_MEASURED.get(k, k) for k in rec["not_attempted"]) + ".")
+
+
 BLOCKS = {"grading": grading, "external": external, "misses": misses,
           "calibration": calibration, "lesions": lesions, "vessels": vessels,
-          "simulation": simulation}
+          "simulation": simulation, "ablation": ablation}
 
 
 def render(text: str) -> str:

@@ -143,6 +143,31 @@ threshold was chosen on a separate selection split.
 | Normal |  | 0.925 | 0.914 | 0.992 | 0.995 |
 <!-- /gen:vessels -->
 
+### What each part contributes
+
+Each row removes or swaps one technique and keeps everything else. Ensemble and
+decision-rule rows re-decide the locked DDR test scores; input rows re-run the
+network on each external set, the same images through both paths.
+
+<!-- gen:ablation -->
+| Images | Variant | n | QWK | Referable sensitivity | Specificity | ROC-AUC |
+|---|---|---|---|---|---|---|
+| DDR test (locked) | Shipped pipeline | 3759 | 0.804 | 71.0% | 96.4% | 0.940 |
+| DDR test (locked) | Rounded scores instead of fitted cut points | 3759 | 0.754 | 51.1% | 99.1% | 0.940 |
+| DDR test (locked) | Nearest grade centre instead of interval rule | 3759 | 0.807 | 62.2% | 98.2% | 0.940 |
+| DDR test (locked) | One model alone (member 0) | 3759 | 0.798 | 70.2% | 96.7% | 0.938 |
+| DDR test (locked) | One model alone (member 1) | 3759 | 0.799 | 70.2% | 96.5% | 0.939 |
+| DDR test (locked) | One model alone (member 3) | 3759 | 0.810 | 73.3% | 95.7% | 0.936 |
+| DDR test (locked) | One model alone (member 4) | 3759 | 0.782 | 68.3% | 96.6% | 0.926 |
+| DDR test (locked) | Five models, member 2 added back | 3759 | 0.796 | 70.1% | 96.5% | 0.938 |
+| IDRiD | Shipped pipeline (photo as captured) | 516 | 0.750 | 95.7% | 72.0% | 0.963 |
+| IDRiD | CLAHE-enhanced image into the classifier | 516 | 0.674 | 93.5% | 66.3% | 0.939 |
+| Messidor-2 | Shipped pipeline (photo as captured) | 1744 | 0.372 | 96.3% | 60.5% | 0.937 |
+| Messidor-2 | CLAHE-enhanced image into the classifier | 1744 | 0.142 | 98.0% | 23.9% | 0.888 |
+
+Rows are compared only within the same image set. Not measured: ordinal head against a 5-class softmax head (needs a second network); removing the mirror averaging (it is inside every recorded score).
+<!-- /gen:ablation -->
+
 ### Deployment simulation
 
 A district screening programme simulated over a working year, 20 seeded runs

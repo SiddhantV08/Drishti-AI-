@@ -391,7 +391,27 @@ into the app. Closing Edge and other apps first gives training more headroom.
   post-hoc) side by side, plus a paragraph explaining both revisions and the
   dropped member. 100 tests pass (10 skipped: ablation, not run yet).
 
+### Dec 15, overnight: Phase 5 ablation, rebuilt for v2
+- **Why rebuilt:** the old ablation script measured v1's fold-0 network on
+  APTOS, which is no longer what the app runs, and needed a multi-GB APTOS
+  download our disk can't spare. Decision (made overnight, recommended
+  option): ablate the shipped v2 grader with data already on disk.
+- **How:** ensemble and decision-rule rows re-decide the Kaggle-recorded scores
+  on the locked DDR test (no new inference); input rows run the app's own code
+  on IDRiD and Messidor-2, the same images through both paths.
+- **Findings:** fitted cut points beat naive rounding (sensitivity 71.0% vs
+  51.1%); the 4-model average ranks better than any single member (AUC 0.940
+  vs 0.926-0.939); adding fold 2 back lowers every figure; feeding the
+  CLAHE-enhanced image into the grader hurts badly (Messidor-2 QWK 0.372 to
+  0.142), confirming the design of grading the photo as captured. The quality
+  gate refused only 3 and 2 images, too few to judge its error rates, and the
+  record says so.
+- README gained an auto-filled "What each part contributes" table; the
+  ablation tests are rewritten for the v2 record and no longer skip.
+  110 tests pass, 0 skipped.
+
 ### Next step (resume here)
-Phase 1 is complete. Remaining: Phase 5 ablation (Kaggle; needs the full APTOS
-images there), then Phase 6 (final README pass, hosting decision with dataset
-licences, demo video, browser check of the new manual-review verdict).
+Phases 1-5 are complete. Remaining is Phase 6: final README read-through,
+hosting decision (needs the owner: dataset licences for a public demo), demo
+video, and a browser check of the overlays, the guidelines panel and the new
+manual-review verdict.
