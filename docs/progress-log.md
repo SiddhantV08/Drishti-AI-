@@ -410,6 +410,24 @@ into the app. Closing Edge and other apps first gives training more headroom.
   ablation tests are rewritten for the v2 record and no longer skip.
   110 tests pass, 0 skipped.
 
+### Dec 15, overnight: end-to-end check and an optic disc finding
+- **Full pipeline, three demo patients, v2 grader:** all five gradable eyes got
+  their true APTOS grade (0, 0, 4, 2, 3; in-sample for v2, so a demo, not
+  evidence); the blurred eye was refused with no grade; the grade-4 patient
+  was urgent. Lesion counts, vessels and Grad-CAM present on every graded eye.
+- **Optic disc limitation found.** One clear demo photo got no disc outline.
+  The disc channel (trained on IDRiD's 54 masks only) spreads over far more
+  than a disc on other cameras: on 120 sampled Messidor-2 photos it covered
+  more than 6% of the frame on 46, no disc was drawn on 17 (14%), and on IDRiD
+  (80 sampled) 0. Where it spreads, the size and shape check still picked the
+  right region on 31 of 33 drawn outlines (checked by eye on a contact
+  sheet); 2 sat beside the disc at the retina's edge.
+- **Decision:** tried withholding the outline whenever the channel spreads;
+  reverted, because it removed 31 correct outlines to avoid 2 wrong ones.
+  Kept the existing rule and recorded the limitation. The real fix is a
+  dedicated disc model trained on more cameras (e.g. REFUGE, ORIGA, PAPILA);
+  whether those datasets may be used is the owner's call.
+
 ### Next step (resume here)
 Phases 1-5 are complete. Remaining is Phase 6: final README read-through,
 hosting decision (needs the owner: dataset licences for a public demo), demo
