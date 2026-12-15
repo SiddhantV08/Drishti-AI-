@@ -239,15 +239,24 @@ def render(text: str) -> str:
 
 
 def main() -> None:
+    import build_readme_art  # the results strip reads the same records
+
     current = README.read_text(encoding="utf-8")
     new = render(current)
+    art = build_readme_art.render_all()
     if "--check" in sys.argv:
         if new != current:
             sys.exit("README.md is stale: run python scripts/build_readme.py")
-        print("README.md is up to date")
+        stale = [p.name for p, svg in art.items()
+                 if not p.exists() or p.read_text(encoding="utf-8") != svg]
+        if stale:
+            sys.exit(f"README images are stale ({', '.join(stale)}): run python scripts/build_readme.py")
+        print("README.md and its images are up to date")
         return
     README.write_text(new, encoding="utf-8")
-    print("README.md blocks rewritten")
+    for path, svg in art.items():
+        path.write_text(svg, encoding="utf-8", newline="\n")
+    print("README.md blocks and images rewritten")
 
 
 if __name__ == "__main__":

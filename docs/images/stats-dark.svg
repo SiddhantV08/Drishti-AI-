@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 164" width="1280" height="164"
+     role="img" aria-label="Headline results on external test sets">
+  <style>
+    .rise { animation: rise .8s ease-out backwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+    .fill { animation: grow 1.4s cubic-bezier(.2,.7,.2,1) backwards; transform-box: fill-box; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g class="rise" style="animation-delay:0.15s">
+    <rect x="8" y="8" width="302" height="148" rx="14" fill="#141a23" stroke="#2a313b"/>
+    <text x="32" y="70" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="44" fill="#f2efe9">0.963</text>
+    <text x="32" y="100" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" fill="#f2efe9">ROC-AUC, IDRiD</text>
+    <text x="32" y="122" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9aa3ae">India, 516 photos never trained on</text>
+    <rect x="32" y="136" width="254" height="4" rx="2" fill="#2a313b"/>
+    <rect class="fill" style="animation-delay:0.55s" x="32" y="136"
+          width="244.6" height="4" rx="2" fill="#c9552e"/>
+  </g>
+  <g class="rise" style="animation-delay:0.30s">
+    <rect x="326" y="8" width="302" height="148" rx="14" fill="#141a23" stroke="#2a313b"/>
+    <text x="350" y="70" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="44" fill="#f2efe9">0.937</text>
+    <text x="350" y="100" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" fill="#f2efe9">ROC-AUC, Messidor-2</text>
+    <text x="350" y="122" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9aa3ae">France, specialist-adjudicated</text>
+    <rect x="350" y="136" width="254" height="4" rx="2" fill="#2a313b"/>
+    <rect class="fill" style="animation-delay:0.70s" x="350" y="136"
+          width="238.0" height="4" rx="2" fill="#c9552e"/>
+  </g>
+  <g class="rise" style="animation-delay:0.45s">
+    <rect x="644" y="8" width="302" height="148" rx="14" fill="#141a23" stroke="#2a313b"/>
+    <text x="668" y="70" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="44" fill="#f2efe9">0 of 110</text>
+    <text x="668" y="100" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" fill="#f2efe9">severe eyes missed</text>
+    <text x="668" y="122" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9aa3ae">grade 3-4 on Messidor-2</text>
+    <rect x="668" y="136" width="254" height="4" rx="2" fill="#2a313b"/>
+    <rect class="fill" style="animation-delay:0.85s" x="668" y="136"
+          width="254.0" height="4" rx="2" fill="#4fa88b"/>
+  </g>
+  <g class="rise" style="animation-delay:0.60s">
+    <rect x="962" y="8" width="302" height="148" rx="14" fill="#141a23" stroke="#2a313b"/>
+    <text x="986" y="70" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="44" fill="#f2efe9">0.928</text>
+    <text x="986" y="100" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" fill="#f2efe9">vessel Dice, FIVES</text>
+    <text x="986" y="122" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9aa3ae">200 held-out test photos</text>
+    <rect x="986" y="136" width="254" height="4" rx="2" fill="#2a313b"/>
+    <rect class="fill" style="animation-delay:1.00s" x="986" y="136"
+          width="235.7" height="4" rx="2" fill="#c9552e"/>
+  </g>
+</svg>

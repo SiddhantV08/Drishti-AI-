@@ -1,20 +1,45 @@
-# Drishti-AI — diabetic retinopathy screening and referral
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+    <img alt="Drishti-AI: diabetic retinopathy screening and referral. A drawing of a retina whose blood vessels draw themselves in." src="docs/images/banner-light.svg" width="100%">
+  </picture>
+</p>
 
-An end-to-end screening system for diabetic retinopathy (DR) in rural India:
-a health worker photographs a diabetic patient's retina, and the system checks
-the photograph is gradable, grades DR 0–4, shows the evidence behind the grade,
-writes a printable report, and puts referable patients in front of a scarce
-ophthalmologist in priority order. It never replaces the ophthalmologist.
+<p align="center">
+  <a href="#results">Results</a> &nbsp;·&nbsp;
+  <a href="#run-it">Run it</a> &nbsp;·&nbsp;
+  <a href="#limitations">Limitations</a> &nbsp;·&nbsp;
+  <a href="https://github.com/SiddhantV08/Drishti-AI-/releases/tag/models-v2">Model weights</a>
+</p>
 
-Started for Smart India Hackathon 2026 (problem SIH26038); continued and
-completed as an independent project.
+<br>
 
-**Capture → check → grade → explain → refer.**
+A health worker in a rural clinic photographs a diabetic patient's retina.
+Drishti-AI checks the photograph can be read, grades diabetic retinopathy (DR)
+from 0 to 4, shows the evidence behind the grade, writes a printable report, and
+puts the patients who need an eye specialist in front of one, most urgent first.
+It never replaces the ophthalmologist: every referral is theirs to confirm.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-dark.svg">
+  <img alt="Five steps: capture, check, grade, explain, refer" src="docs/images/pipeline-light.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/stats-dark.svg">
+  <img alt="Headline results on photographs the model never trained on" src="docs/images/stats-light.svg" width="100%">
+</picture>
+
+<sub>Benchmark results on public datasets, measured on photographs the model never trained on. None of this is clinical validation.</sub>
+
+<br><br>
 
 ![A screening result: the blurred left eye is refused and sent for recapture with no grade; the right eye is graded proliferative DR, urgent, with its lesion and optic disc maps and attention map](docs/images/screening-result.png)
 
-*Sample photographs from IDRiD (Porwal et al., 2018, CC BY 4.0); the left one was
-blurred on purpose to show the quality gate.*
+<sub>Sample photographs from IDRiD (Porwal et al., 2018, CC BY 4.0); the left one was blurred on purpose to show the quality gate.</sub>
+
+> Started for Smart India Hackathon 2026 (problem SIH26038); continued and
+> completed as an independent project.
 
 ## What is in it
 
@@ -33,11 +58,8 @@ blurred on purpose to show the quality gate.*
 | Clinical assistant | Answers by quoting published Indian guidelines verbatim with citations — no language model, so it cannot invent advice |
 | Deployment simulation | Seeded stochastic simulation of a district programme, driven by the model's measured accuracy |
 
-```
-quality → enhance if borderline → gate → grade → calibrate → lesions + anatomy → Grad-CAM → fuse
-```
-
-Enforced in `backend/app/services/pipeline.py`.
+The order is enforced in `backend/app/services/pipeline.py`: an ungradable
+photograph never reaches the grader.
 
 ## Results
 
@@ -102,7 +124,9 @@ Every miss is listed by image id in `experiments/failures/failures.json`.
 | Sight-threatening (3+) | 488 | 3 | 99.4% |
 <!-- /gen:misses -->
 
-### Is the referral probability honest?
+<details>
+<summary><b>Is the referral probability honest?</b></summary>
+
 
 Calibration is population-specific. It is fitted on the training population
 and its error measured — not refitted — on each external set.
@@ -115,7 +139,11 @@ and its error measured — not refitted — on each external set.
 | Messidor-2 (transferred, not refitted) | 0.069 | - |
 <!-- /gen:calibration -->
 
-### Lesion segmentation
+</details>
+
+<details>
+<summary><b>Lesion segmentation</b></summary>
+
 
 Pixel-level precision-recall (AUPR, the IDRiD challenge metric) and Dice on
 test images the model never trained on, at native resolution. The checkpoint
@@ -134,7 +162,11 @@ optic disc, so the disc is scored on IDRiD only.
 | Optic disc | 0.987 | 0.963 | - | - |
 <!-- /gen:lesions -->
 
-### Optic disc
+</details>
+
+<details>
+<summary><b>Optic disc</b></summary>
+
 
 The lesion network's disc output learned from 512-px tiles of IDRiD photographs,
 one camera, and on other cameras it often fired across ordinary retina. The app
@@ -155,7 +187,11 @@ own proportions and the test re-run, so the figures below are after that fix.
 On all 1744 Messidor-2 photographs a disc is drawn on 1735. Messidor-2 has no disc masks, so these counts show how often a disc is drawn, not whether it is in the right place.
 <!-- /gen:disc -->
 
-### Vessel segmentation
+</details>
+
+<details>
+<summary><b>Vessel segmentation</b></summary>
+
 
 FIVES official test set, inside the field of view, at native 2048 px; the
 threshold was chosen on a separate selection split.
@@ -170,7 +206,11 @@ threshold was chosen on a separate selection split.
 | Normal |  | 0.925 | 0.914 | 0.992 | 0.995 |
 <!-- /gen:vessels -->
 
-### What each part contributes
+</details>
+
+<details>
+<summary><b>What each part contributes</b></summary>
+
 
 Each row removes or swaps one technique and keeps everything else. Ensemble and
 decision-rule rows re-decide the locked DDR test scores; input rows re-run the
@@ -195,7 +235,11 @@ network on each external set, the same images through both paths.
 Rows are compared only within the same image set. Not measured: ordinal head against a 5-class softmax head (needs a second network); removing the mirror averaging (it is inside every recorded score).
 <!-- /gen:ablation -->
 
-### Deployment simulation
+</details>
+
+<details>
+<summary><b>Deployment simulation</b></summary>
+
 
 A district screening programme simulated over a working year, 20 seeded runs
 per scenario: patients queue for capture, upload over the centre's link, pass
@@ -212,6 +256,8 @@ wait for specialists who give limited hours a day to screening review.
 
 stochastic simulation, 20 replications x 250 days. Operating point measured: sensitivity 96.3%, specificity 60.5% (experiments/validation/messidor2_v2.json (dr-effnetb3-ordinal-ens4-v2)). Prevalence 5.1% from India's National DR Survey 2015-19; staffing and timing are assumed.
 <!-- /gen:simulation -->
+
+</details>
 
 ## Run it
 

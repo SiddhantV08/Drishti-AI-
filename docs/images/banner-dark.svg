@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360"
+     role="img" aria-label="Drishti-AI: diabetic retinopathy screening and referral">
+  <style>
+    .v { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0;
+          animation: draw 1.6s cubic-bezier(.4,0,.2,1) backwards; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .glow { animation: breathe 5s ease-in-out 2.6s infinite; transform-origin: 300px 166px; }
+    @keyframes breathe { 0%, 100% { opacity: .55; transform: scale(1); }
+                          50% { opacity: .9; transform: scale(1.12); } }
+    .eye { animation: open 1.2s ease-out backwards; transform-origin: 230px 180px; }
+    @keyframes open { from { opacity: 0; transform: scale(.96); } }
+    .rise { animation: rise .9s ease-out backwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    .line { animation: draw 1.4s ease-out 1.2s backwards; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+    <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.035 0"/>
+  </filter>
+    <radialGradient id="fundus" cx="62%" cy="44%" r="68%">
+      <stop offset="0" stop-color="#e2793f"/>
+      <stop offset=".55" stop-color="#c9552e"/>
+      <stop offset="1" stop-color="#5c1d0d"/>
+    </radialGradient>
+    <radialGradient id="disc" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff4d6"/>
+      <stop offset=".6" stop-color="#e8c77a"/>
+      <stop offset="1" stop-color="#e8c77a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="macula" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#5a1a0b" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#5a1a0b" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round"><circle cx="230" cy="180" r="134"/></clipPath>
+  </defs>
+
+  <rect width="1280" height="360" fill="#0d1117"/>
+  <rect width="1280" height="360" filter="url(#grain)"/>
+
+  <g class="eye">
+    <circle cx="230" cy="180" r="141" fill="none" stroke="#2a313b" stroke-width="1.5"/>
+    <circle cx="230" cy="180" r="134" fill="url(#fundus)"/>
+    <g clip-path="url(#round)">
+      <circle cx="196" cy="188" r="30" fill="url(#macula)"/>
+    <path d="M300,158 C270,120 210,98 150,110 C120,116 104,128 96,140" pathLength="1" stroke="#6b1d10" stroke-width="4.2" class="v" style="animation-delay:0.50s"/>
+    <path d="M300,174 C270,216 214,246 154,238 C124,234 106,222 97,210" pathLength="1" stroke="#6b1d10" stroke-width="4.2" class="v" style="animation-delay:0.68s"/>
+    <path d="M212,103 C200,84 186,70 164,58" pathLength="1" stroke="#6b1d10" stroke-width="4.2" class="v" style="animation-delay:0.86s"/>
+    <path d="M214,244 C204,264 190,277 168,290" pathLength="1" stroke="#6b1d10" stroke-width="4.2" class="v" style="animation-delay:1.04s"/>
+    <path d="M306,152 C320,124 334,100 346,84" pathLength="1" stroke="#6b1d10" stroke-width="4.2" class="v" style="animation-delay:1.22s"/>
+    <path d="M306,182 C322,210 336,236 344,256" pathLength="1" stroke="#6b1d10" stroke-width="4.2" class="v" style="animation-delay:1.40s"/>
+    <path d="M296,162 C262,132 214,116 160,124 C134,128 118,136 108,146" pathLength="1" stroke="#a3341b" stroke-width="2.6" class="v" style="animation-delay:0.70s"/>
+    <path d="M296,170 C264,204 218,228 166,226 C138,224 120,216 110,206" pathLength="1" stroke="#a3341b" stroke-width="2.6" class="v" style="animation-delay:0.88s"/>
+    <path d="M240,120 C228,140 222,158 219,172" pathLength="1" stroke="#a3341b" stroke-width="2.6" class="v" style="animation-delay:1.06s"/>
+    <path d="M240,224 C230,212 223,203 219,196" pathLength="1" stroke="#a3341b" stroke-width="2.6" class="v" style="animation-delay:1.24s"/>
+    <path d="M309,160 C328,140 346,128 364,122" pathLength="1" stroke="#a3341b" stroke-width="2.6" class="v" style="animation-delay:1.42s"/>
+    <path d="M309,176 C328,192 346,204 364,210" pathLength="1" stroke="#a3341b" stroke-width="2.6" class="v" style="animation-delay:1.60s"/>
+      <circle class="glow" cx="300" cy="166" r="30" fill="url(#disc)"/>
+      <circle cx="300" cy="166" r="17" fill="#e8c77a" opacity=".95"/>
+      <circle cx="303" cy="164" r="7" fill="#fff4d6" opacity=".9"/>
+    </g>
+  </g>
+
+  <g font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" fill="#f2efe9">
+    <text class="rise" style="animation-delay:.9s" x="440" y="150" font-size="96"
+          letter-spacing="-1">Drishti</text>
+    <text class="rise" style="animation-delay:1.05s" x="752" y="150" font-size="34"
+          font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" letter-spacing="6" fill="#c9552e">AI</text>
+  </g>
+  <path class="line" pathLength="1" stroke-dasharray="1" d="M443,170 C560,165 680,172 806,166"
+        stroke="#c9552e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <text class="rise" style="animation-delay:1.3s" x="442" y="208" font-size="21" fill="#9aa3ae">
+    <tspan font-family="'Nirmala UI', 'Kohinoor Devanagari', 'Devanagari Sangam MN', 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Mangal', sans-serif" font-size="23">दृष्टि</tspan><tspan
+      font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-style="italic" dx="10">·  sight, in Sanskrit and Hindi</tspan></text>
+  <g class="rise" style="animation-delay:1.55s" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" fill="#f2efe9">
+    <text x="442" y="256">Checks a retinal photograph, grades diabetic retinopathy,</text>
+    <text x="442" y="288">shows its evidence, and puts the urgent patients first.</text>
+  </g>
+</svg>
