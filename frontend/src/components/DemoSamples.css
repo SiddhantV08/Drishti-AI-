@@ -1,0 +1,20 @@
+.demo-samples {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.demo-samples-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-banner {
+  padding: 8px 16px;
+  border: 1px solid var(--disc);
+  border-radius: 6px;
+  margin-bottom: 16px;
+  color: var(--disc);
+  font-size: var(--t-sm);
+}

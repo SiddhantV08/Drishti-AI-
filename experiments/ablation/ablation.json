@@ -1,0 +1,669 @@
+{
+  "model": "efficientnet_b3-ordinal-ens4-hflip",
+  "claim": "The integrated pipeline is compared against itself with one technique removed at a time.",
+  "decision_rule": {
+    "footing": "DDR official test split, locked - never used to fit, select or tune anything. Scores recorded by the Kaggle run; re-decided here.",
+    "n": 3759,
+    "variants": {
+      "full": {
+        "n": 3759,
+        "qwk": 0.804107,
+        "confusion_matrix": [
+          [
+            1781,
+            84,
+            15,
+            0,
+            0
+          ],
+          [
+            69,
+            60,
+            59,
+            1,
+            0
+          ],
+          [
+            264,
+            218,
+            777,
+            76,
+            9
+          ],
+          [
+            0,
+            1,
+            30,
+            32,
+            8
+          ],
+          [
+            1,
+            6,
+            84,
+            62,
+            122
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1200,
+          "fp": 75,
+          "tn": 1994,
+          "fn": 490,
+          "sensitivity": 0.7100591715976331,
+          "specificity": 0.9637506041565974,
+          "roc_auc": 0.94013
+        },
+        "removes": null
+      },
+      "naive_rounding": {
+        "n": 3759,
+        "qwk": 0.753596,
+        "confusion_matrix": [
+          [
+            1810,
+            69,
+            1,
+            0,
+            0
+          ],
+          [
+            79,
+            93,
+            16,
+            1,
+            0
+          ],
+          [
+            313,
+            485,
+            455,
+            88,
+            3
+          ],
+          [
+            0,
+            5,
+            22,
+            39,
+            5
+          ],
+          [
+            2,
+            22,
+            65,
+            97,
+            89
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 863,
+          "fp": 18,
+          "tn": 2051,
+          "fn": 827,
+          "sensitivity": 0.5106508875739645,
+          "specificity": 0.9913001449975833,
+          "roc_auc": 0.94013
+        },
+        "removes": "the fitted cut points"
+      },
+      "nearest_centre_argmax": {
+        "n": 3759,
+        "qwk": 0.807145,
+        "confusion_matrix": [
+          [
+            1711,
+            166,
+            3,
+            0,
+            0
+          ],
+          [
+            52,
+            102,
+            34,
+            1,
+            0
+          ],
+          [
+            189,
+            434,
+            527,
+            189,
+            5
+          ],
+          [
+            0,
+            2,
+            16,
+            46,
+            7
+          ],
+          [
+            1,
+            13,
+            55,
+            89,
+            117
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1051,
+          "fp": 38,
+          "tn": 2031,
+          "fn": 639,
+          "sensitivity": 0.6218934911242604,
+          "specificity": 0.9816336394393427,
+          "roc_auc": 0.94013
+        },
+        "removes": "the interval decision rule"
+      },
+      "single_member_m0": {
+        "n": 3759,
+        "qwk": 0.798406,
+        "confusion_matrix": [
+          [
+            1780,
+            87,
+            13,
+            0,
+            0
+          ],
+          [
+            75,
+            58,
+            55,
+            1,
+            0
+          ],
+          [
+            264,
+            228,
+            772,
+            73,
+            7
+          ],
+          [
+            0,
+            1,
+            33,
+            29,
+            8
+          ],
+          [
+            2,
+            8,
+            89,
+            57,
+            119
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1187,
+          "fp": 69,
+          "tn": 2000,
+          "fn": 503,
+          "sensitivity": 0.7023668639053254,
+          "specificity": 0.9666505558240696,
+          "roc_auc": 0.937778
+        },
+        "removes": "the ensemble: cross-validation model 0 alone"
+      },
+      "single_member_m1": {
+        "n": 3759,
+        "qwk": 0.798817,
+        "confusion_matrix": [
+          [
+            1798,
+            65,
+            17,
+            0,
+            0
+          ],
+          [
+            75,
+            59,
+            54,
+            1,
+            0
+          ],
+          [
+            281,
+            211,
+            773,
+            68,
+            11
+          ],
+          [
+            0,
+            1,
+            30,
+            30,
+            10
+          ],
+          [
+            1,
+            9,
+            85,
+            50,
+            130
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1187,
+          "fp": 72,
+          "tn": 1997,
+          "fn": 503,
+          "sensitivity": 0.7023668639053254,
+          "specificity": 0.9652005799903335,
+          "roc_auc": 0.939342
+        },
+        "removes": "the ensemble: cross-validation model 1 alone"
+      },
+      "single_member_m3": {
+        "n": 3759,
+        "qwk": 0.81006,
+        "confusion_matrix": [
+          [
+            1730,
+            134,
+            16,
+            0,
+            0
+          ],
+          [
+            54,
+            61,
+            73,
+            1,
+            0
+          ],
+          [
+            238,
+            206,
+            799,
+            89,
+            12
+          ],
+          [
+            0,
+            2,
+            29,
+            33,
+            7
+          ],
+          [
+            1,
+            5,
+            78,
+            67,
+            124
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1238,
+          "fp": 90,
+          "tn": 1979,
+          "fn": 452,
+          "sensitivity": 0.7325443786982249,
+          "specificity": 0.9565007249879168,
+          "roc_auc": 0.936164
+        },
+        "removes": "the ensemble: cross-validation model 3 alone"
+      },
+      "single_member_m4": {
+        "n": 3759,
+        "qwk": 0.782075,
+        "confusion_matrix": [
+          [
+            1777,
+            85,
+            18,
+            0,
+            0
+          ],
+          [
+            78,
+            58,
+            52,
+            0,
+            1
+          ],
+          [
+            298,
+            228,
+            713,
+            88,
+            17
+          ],
+          [
+            0,
+            1,
+            28,
+            35,
+            7
+          ],
+          [
+            2,
+            7,
+            92,
+            56,
+            118
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1154,
+          "fp": 71,
+          "tn": 1998,
+          "fn": 536,
+          "sensitivity": 0.6828402366863905,
+          "specificity": 0.9656839052682455,
+          "roc_auc": 0.926223
+        },
+        "removes": "the ensemble: cross-validation model 4 alone"
+      },
+      "ensemble_with_m2": {
+        "n": 3759,
+        "qwk": 0.795561,
+        "confusion_matrix": [
+          [
+            1793,
+            73,
+            14,
+            0,
+            0
+          ],
+          [
+            72,
+            58,
+            58,
+            1,
+            0
+          ],
+          [
+            284,
+            214,
+            777,
+            61,
+            8
+          ],
+          [
+            0,
+            1,
+            32,
+            31,
+            7
+          ],
+          [
+            2,
+            5,
+            91,
+            61,
+            116
+          ]
+        ],
+        "referable_prevalence": 0.449588,
+        "referable": {
+          "tp": 1184,
+          "fp": 73,
+          "tn": 1996,
+          "fn": 506,
+          "sensitivity": 0.7005917159763314,
+          "specificity": 0.9647172547124214,
+          "roc_auc": 0.938381
+        },
+        "removes": "the exclusion of member 2, which produced runaway scores",
+        "max_score": 5.513
+      }
+    }
+  },
+  "input": {
+    "idrid": {
+      "footing": "IDRiD: external, no member trained on it. Paired: the same images, held out, through both paths.",
+      "n": 516,
+      "variants": {
+        "original": {
+          "n": 516,
+          "qwk": 0.750359,
+          "confusion_matrix": [
+            [
+              89,
+              36,
+              43,
+              0,
+              0
+            ],
+            [
+              10,
+              4,
+              11,
+              0,
+              0
+            ],
+            [
+              3,
+              10,
+              143,
+              11,
+              1
+            ],
+            [
+              0,
+              1,
+              47,
+              34,
+              11
+            ],
+            [
+              0,
+              0,
+              16,
+              20,
+              26
+            ]
+          ],
+          "referable_prevalence": 0.625969,
+          "referable": {
+            "tp": 309,
+            "fp": 54,
+            "tn": 139,
+            "fn": 14,
+            "sensitivity": 0.9566563467492261,
+            "specificity": 0.7202072538860104,
+            "roc_auc": 0.963025
+          },
+          "removes": null
+        },
+        "clahe_into_classifier": {
+          "n": 516,
+          "qwk": 0.673916,
+          "confusion_matrix": [
+            [
+              77,
+              40,
+              51,
+              0,
+              0
+            ],
+            [
+              9,
+              2,
+              14,
+              0,
+              0
+            ],
+            [
+              3,
+              18,
+              142,
+              5,
+              0
+            ],
+            [
+              0,
+              0,
+              62,
+              30,
+              1
+            ],
+            [
+              0,
+              0,
+              23,
+              27,
+              12
+            ]
+          ],
+          "referable_prevalence": 0.625969,
+          "referable": {
+            "tp": 302,
+            "fp": 65,
+            "tn": 128,
+            "fn": 21,
+            "sensitivity": 0.934984520123839,
+            "specificity": 0.6632124352331606,
+            "roc_auc": 0.938786
+          },
+          "removes": "the un-enhanced input the network was trained on"
+        }
+      }
+    },
+    "messidor2": {
+      "footing": "Messidor-2: external, no member trained on it. Paired: the same images, held out, through both paths.",
+      "n": 1744,
+      "variants": {
+        "original": {
+          "n": 1744,
+          "qwk": 0.371826,
+          "confusion_matrix": [
+            [
+              90,
+              564,
+              362,
+              0,
+              1
+            ],
+            [
+              6,
+              119,
+              145,
+              0,
+              0
+            ],
+            [
+              0,
+              17,
+              307,
+              23,
+              0
+            ],
+            [
+              0,
+              0,
+              33,
+              40,
+              2
+            ],
+            [
+              0,
+              0,
+              21,
+              11,
+              3
+            ]
+          ],
+          "referable_prevalence": 0.262041,
+          "referable": {
+            "tp": 440,
+            "fp": 508,
+            "tn": 779,
+            "fn": 17,
+            "sensitivity": 0.962800875273523,
+            "specificity": 0.6052836052836053,
+            "roc_auc": 0.937014
+          },
+          "removes": null
+        },
+        "clahe_into_classifier": {
+          "n": 1744,
+          "qwk": 0.142496,
+          "confusion_matrix": [
+            [
+              5,
+              253,
+              758,
+              0,
+              1
+            ],
+            [
+              0,
+              50,
+              220,
+              0,
+              0
+            ],
+            [
+              0,
+              9,
+              330,
+              8,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              31,
+              2
+            ],
+            [
+              0,
+              0,
+              23,
+              11,
+              1
+            ]
+          ],
+          "referable_prevalence": 0.262041,
+          "referable": {
+            "tp": 448,
+            "fp": 979,
+            "tn": 308,
+            "fn": 9,
+            "sensitivity": 0.9803063457330415,
+            "specificity": 0.23931623931623933,
+            "roc_auc": 0.888088
+          },
+          "removes": "the un-enhanced input the network was trained on"
+        }
+      }
+    }
+  },
+  "quality_gate": {
+    "idrid": {
+      "refused": 3,
+      "retained": 513,
+      "error_rate_refused": 0.3333333333333333,
+      "error_rate_retained": 0.4269005847953216,
+      "note": "Too few images refused to compare error rates; both are shown, but no conclusion about the gate is drawn from them."
+    },
+    "messidor2": {
+      "refused": 2,
+      "retained": 1742,
+      "error_rate_refused": 1.0,
+      "error_rate_retained": 0.6791044776119403,
+      "note": "Too few images refused to compare error rates; both are shown, but no conclusion about the gate is drawn from them."
+    }
+  },
+  "not_attempted": {
+    "five_class_softmax_head": "Requires training a second network. The ordinal head is not compared against a 5-class softmax head anywhere in this record.",
+    "mirror_test_time_augmentation": "Every recorded score already averages each image with its mirror, and the shipped ONNX does the same internally, so no row here removes it."
+  }
+}

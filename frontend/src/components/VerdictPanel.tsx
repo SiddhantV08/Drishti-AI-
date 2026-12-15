@@ -17,6 +17,18 @@ export function VerdictPanel({ result }: { result: PatientResult }) {
     (e) => e && e.recapture_required,
   );
 
+  if (result.grade === null && result.manual_review_required) {
+    // The photograph was fine but the model's output was not one it produces
+    // on real photographs. Not a recapture: a specialist grades the image.
+    return (
+      <section className="verdict">
+        <h2 className="verdict-grade">Needs ophthalmologist grading</h2>
+        <p className="verdict-summary">{result.summary}</p>
+        {ungradable[0] && <RecaptureNotice eye={ungradable[0]} />}
+      </section>
+    );
+  }
+
   if (result.grade === null) {
     // No eye survived the gate, so there is no grade to show. The refusal is
     // the verdict.
@@ -64,6 +76,12 @@ export function VerdictPanel({ result }: { result: PatientResult }) {
             ? "Queued for ophthalmologist review. The specialist confirms or overrides this result."
             : "No referral indicated at this screening. Repeat at the next routine interval."}
         </p>
+        {result.manual_review_required && (
+          <p>
+            The {result.manual_review_eyes?.join(" and ")} eye could not be graded by the
+            model and needs ophthalmologist grading.
+          </p>
+        )}
         {result.referral_probability !== null && (
           <p className="verdict-referral readout">
             {pct(result.referral_probability)} likely referable

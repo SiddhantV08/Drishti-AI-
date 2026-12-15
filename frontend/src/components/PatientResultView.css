@@ -21,6 +21,21 @@
   min-width: 0;
 }
 
+.result-report {
+  align-self: flex-start;
+  font-size: var(--t-sm);
+  color: var(--sclera);
+  text-decoration: none;
+  border: 1px solid var(--vessel);
+  border-radius: var(--radius);
+  padding: var(--step) calc(var(--step) * 2);
+}
+
+.result-report:hover,
+.result-report:focus-visible {
+  border-color: var(--muted);
+}
+
 .result-disclaimer {
   font-size: var(--t-xs);
   color: var(--faint);

@@ -6,7 +6,9 @@ takes the competition archive in one request instead and keeps only
 `train_images/`; the test images have no public labels and nothing here can use
 them.
 
-About 850 MB extracted, into gitignored `local-data/aptos-full/`. APTOS is
+The archive is 10.2 GB (measured from the download's size header), and the
+extracted train_images/ is most of that, so peak disk use is near 18 GB. It
+goes into gitignored `local-data/aptos-full/`. APTOS is
 competition data: AGENTS.md keeps it out of git, and so does its licence.
 Removing it is `rm -rf local-data/aptos-full`.
 
@@ -38,9 +40,10 @@ def main() -> int:
     archive = DEST / f"{COMPETITION}.zip"
 
     if not archive.exists():
-        print("downloading the competition archive (one request, ~1 GB)")
+        print("downloading the competition archive (one request, 10.2 GB)")
         subprocess.run(
-            ["uvx", "--from", "kaggle", "kaggle", "competitions", "download",
+            # The kaggle CLI imports six without declaring it.
+            ["uvx", "--with", "six", "--from", "kaggle", "kaggle", "competitions", "download",
              "-c", COMPETITION, "-p", str(DEST)],
             check=True,
         )

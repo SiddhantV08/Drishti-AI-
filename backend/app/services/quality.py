@@ -3,10 +3,6 @@
 Real implementation, not a stub. These are classical measurements that need no
 training data, which is why this module is finished on day one while the
 classifier is still a stub.
-
-The MATLAB port (matlab/quality_assessment/) mirrors these signals exactly so
-the two implementations stay comparable; this Python version is the fallback
-that keeps the demo running if the MATLAB engine is unavailable.
 """
 
 import numpy as np

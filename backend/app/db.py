@@ -149,3 +149,26 @@ def save_review(conn, screening_id: str, action) -> None:
         "UPDATE screenings SET review_status = ? WHERE screening_id = ?",
         ("reviewed" if action.action != "request_recapture" else "recapture", screening_id),
     )
+
+
+def report_context(conn, screening_id: str) -> dict | None:
+    """Everything the printed report needs besides the result itself: when the
+    screening ran, the patient's details, and every clinician review."""
+    row = conn.execute(
+        """SELECT s.created_at, p.age, p.sex, p.diabetes_duration_years
+           FROM screenings s LEFT JOIN patients p ON p.patient_ref = s.patient_ref
+           WHERE s.screening_id = ?""",
+        (screening_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    reviews = conn.execute(
+        """SELECT created_at, reviewer_ref, action, override_grade, notes
+           FROM reviews WHERE screening_id = ? ORDER BY id""",
+        (screening_id,),
+    ).fetchall()
+    return {
+        "created_at": row["created_at"],
+        "patient": {k: row[k] for k in ("age", "sex", "diabetes_duration_years")},
+        "reviews": [dict(r) for r in reviews],
+    }

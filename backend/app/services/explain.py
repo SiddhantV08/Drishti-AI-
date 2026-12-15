@@ -32,11 +32,15 @@ from . import classifier
 
 #: Last activation before the pool. Grad-CAM is conventionally taken at the
 #: final convolutional layer, which for this graph is the tensor feeding
-#: GlobalAveragePool.
-FEATURE_TENSOR = "/bn2/act/Mul_output_0"
+#: GlobalAveragePool. In v2's ensemble graph each member has its own, prefixed
+#: /members.<k>/, with head weights named members.<k>.classifier.*.
+FEATURE_SUFFIX = "/bn2/act/Mul_output_0"
 
-HEAD_WEIGHT = "classifier.weight"
-HEAD_BIAS = "classifier.bias"
+
+def _head_name(feature: str, part: str) -> str:
+    """The head parameter belonging to a feature tensor's member."""
+    prefix = feature[: -len(FEATURE_SUFFIX)].lstrip("/")
+    return f"{prefix}.classifier.{part}" if prefix else f"classifier.{part}"
 
 #: The outer ring of the feature map is dropped before the map is shown.
 #: EfficientNet-B0 strides the 456 px input by 32, so the grid is 15 cells wide
@@ -49,51 +53,64 @@ HEAD_BIAS = "classifier.bias"
 
 
 @lru_cache(maxsize=1)
-def _cam_model() -> tuple[ort.InferenceSession, np.ndarray, float] | None:
-    """A session that also returns the feature map, plus the head's weight and bias.
+def _cam_model() -> tuple[ort.InferenceSession, list[tuple[str, np.ndarray]], float] | None:
+    """A session that also returns every member's feature map, plus each
+    member's head weight and the members' mean bias.
 
     onnxruntime will only hand back tensors named in the graph's outputs, so
-    the feature map is promoted to one on an in-memory copy. The weights on
-    disk are untouched and the arithmetic is identical - this adds a second
-    output to the same graph, it does not alter the one that produces `grade`.
+    the feature maps are promoted to outputs on an in-memory copy. The weights
+    on disk are untouched and the arithmetic is identical - this adds outputs
+    to the same graph, it does not alter the one that produces `grade`.
     """
     if not classifier.MODEL_PATH.exists():
         return None
 
     model = onnx.load(str(classifier.MODEL_PATH))
-    model.graph.output.append(
-        onnx.helper.make_tensor_value_info(
-            FEATURE_TENSOR, onnx.TensorProto.FLOAT, None
-        )
-    )
+    features = [n.input[0] for n in model.graph.node
+                if n.op_type == "GlobalAveragePool" and n.input[0].endswith(FEATURE_SUFFIX)]
+    if not features:
+        return None
     weights = {i.name: numpy_helper.to_array(i) for i in model.graph.initializer}
+    for name in features:
+        model.graph.output.append(
+            onnx.helper.make_tensor_value_info(name, onnx.TensorProto.FLOAT, None)
+        )
     session = ort.InferenceSession(
         model.SerializeToString(), providers=["CPUExecutionProvider"]
     )
-    return (
-        session,
-        weights[HEAD_WEIGHT].reshape(-1).astype(np.float64),
-        float(weights[HEAD_BIAS].reshape(-1)[0]),
-    )
+    heads = [(f, weights[_head_name(f, "weight")].reshape(-1).astype(np.float64))
+             for f in features]
+    bias = float(np.mean([weights[_head_name(f, "bias")].reshape(-1)[0] for f in features]))
+    return session, heads, bias
 
 
 def severity_map(img: Image.Image) -> np.ndarray | None:
     """The raw contribution map, one cell per feature-map position.
 
-    This is the whole of Grad-CAM for this network: sum_k w_k * A_k, before
+    This is the whole of Grad-CAM for these networks: sum_k w_k * A_k, before
     rectification. Its spatial mean plus the head bias reconstructs the exact
     score predict_dr reported - the identity that makes the backward pass
     unnecessary, and the property the tests pin.
+
+    v2 averages five members over the image and its mirror, and its score is
+    the mean of those ten linear heads - so its map is the mean of the ten
+    maps, with each mirrored map flipped back to lie over the retina it came
+    from. The identity holds unchanged.
     """
     loaded = _cam_model()
     if loaded is None:
         return None
-    session, head, _ = loaded
+    session, heads, _ = loaded
 
     # The same tensor predict_dr is fed. A Grad-CAM computed on a differently
     # preprocessed image explains a prediction that was never made.
-    feats = session.run([FEATURE_TENSOR], {"fundus": classifier.model_input(img)})[0]
-    return np.einsum("c,chw->hw", head, feats[0].astype(np.float64))
+    outs = session.run([f for f, _ in heads], {"fundus": classifier.model_input(img)})
+    maps = []
+    for (_, w), feats in zip(heads, outs):
+        cam = np.einsum("c,nchw->nhw", w, feats.astype(np.float64))
+        # One image in, so a batch of two is the ensemble's mirrored copy.
+        maps.append((cam[0] + cam[1][:, ::-1]) / 2 if len(cam) == 2 else cam[0])
+    return np.mean(maps, axis=0)
 
 
 def attention_map(img: Image.Image) -> np.ndarray | None:

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getScreening, submitReview, type PatientResult, type ReviewSubmission } from "../api";
 import { GRADES } from "../lib/grade";
+import { ClinicalAssistant } from "./ClinicalAssistant";
 import { PatientResultView } from "./PatientResultView";
 import { ProvenanceBar } from "./ProvenanceBar";
 import "./CaseView.css";
@@ -110,6 +111,8 @@ export function CaseView({
         )}
         {error && <p className="case-error">{error}</p>}
       </section>
+
+      <ClinicalAssistant screeningId={screeningId} />
     </div>
   );
 }

@@ -1,0 +1,18 @@
+/* Map layers sit exactly on the photograph beneath them. */
+.overlay-stack { position: relative; }
+.overlay-stack img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: transparent;
+}
+
+.overlay-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--step) * 1.5);
+  margin-top: 6px;
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.overlay-toggles label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }

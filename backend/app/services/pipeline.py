@@ -3,7 +3,7 @@
 This is the module that enforces the order of operations the PS requires:
 
     quality -> (enhance borderline) -> gate -> grade -> calibrate
-            -> lesions -> Grad-CAM -> fuse
+            -> lesions + anatomy -> Grad-CAM -> fuse
 
 Swapping a stub for a real implementation means editing one import here. That
 is the whole point of the day-one skeleton: the demo never breaks while the
@@ -22,7 +22,7 @@ from ..contract import (
     QualityStatus,
     ScreeningRequest,
 )
-from . import classifier, enhancement, explain, fusion, lesions, quality
+from . import anatomy, classifier, enhancement, explain, fusion, lesions, quality
 
 ASSET_DIR = Path(__file__).resolve().parents[2] / "local-data" / "assets"
 
@@ -63,6 +63,15 @@ def analyze_eye(img: Image.Image, eye: Eye, screening_id: str) -> EyeResult:
     # Enhancement is for the health worker to look at and for the quality
     # re-assessment; the classifier reads the image as captured.
     prediction = classifier.predict_dr(img)
+    if not prediction["in_range"]:
+        lo, hi = classifier.SCORE_RANGE
+        result.manual_review_required = True
+        result.manual_review_reason = (
+            f"The grading model returned {prediction['raw_logit']:.1f}, outside the "
+            f"{lo:.1f} to {hi:.1f} it produces on real photographs, so no grade is "
+            "given. An ophthalmologist must grade this image."
+        )
+        return fusion.gate(result)
     result.grade = prediction["grade"]
     result.grade_label = prediction["grade_label"]
     result.referable = prediction["referable"]
@@ -76,7 +85,17 @@ def analyze_eye(img: Image.Image, eye: Eye, screening_id: str) -> EyeResult:
         prediction["raw_logit"]
     )
 
-    result.lesions = lesions.segment_lesions(working, result.grade)
+    # The lesion network, like the classifier, was trained on photographs as
+    # captured; CLAHE output is an input it has never seen.
+    result.lesions = lesions.segment_lesions(
+        img, result.grade,
+        save=lambda mask, name: _save(mask, screening_id, f"{eye.value}_{name}"),
+    )
+    anatomy_maps = anatomy.segment_anatomy(
+        img, save=lambda mask, name: _save(mask, screening_id, f"{eye.value}_{name}"),
+    )
+    result.vessel_url = anatomy_maps["vessel_url"]
+    result.optic_disc_url = anatomy_maps["optic_disc_url"]
 
     # Grad-CAM has to run on the image the classifier actually read, or the
     # attention map explains a prediction that was never made.

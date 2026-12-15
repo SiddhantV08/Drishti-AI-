@@ -1,0 +1,210 @@
+{
+  "dataset": "IDRiD Disease Grading (Indian Diabetic Retinopathy Image Dataset)",
+  "trained_on": "APTOS 2019 + DDR train",
+  "source": "kaggle: aaryapatel98/indian-diabetic-retinopathy-image-dataset",
+  "licence": "CC BY 4.0",
+  "model_version": "dr-effnetb3-ordinal-ens5-v2",
+  "threshold_version": "referable-grade2-t0.744",
+  "preprocess_signature": [
+    [
+      125.758,
+      107.733,
+      133.091,
+      134.227,
+      134.903,
+      133.736,
+      107.595,
+      125.731
+    ],
+    [
+      107.492,
+      150.86,
+      128.804,
+      128.148,
+      128.368,
+      128.022,
+      150.907,
+      107.405
+    ],
+    [
+      133.303,
+      128.577,
+      128.072,
+      128.283,
+      127.484,
+      128.016,
+      129.329,
+      132.891
+    ],
+    [
+      134.779,
+      128.033,
+      127.68,
+      128.139,
+      127.631,
+      127.386,
+      127.054,
+      134.688
+    ],
+    [
+      135.291,
+      127.618,
+      128.046,
+      128.228,
+      127.603,
+      128.963,
+      128.136,
+      135.241
+    ],
+    [
+      133.616,
+      128.439,
+      127.935,
+      128.477,
+      127.737,
+      128.361,
+      128.428,
+      133.161
+    ],
+    [
+      107.402,
+      150.703,
+      129.118,
+      128.289,
+      127.946,
+      128.635,
+      149.646,
+      107.747
+    ],
+    [
+      125.745,
+      107.543,
+      132.952,
+      134.962,
+      134.557,
+      133.123,
+      107.511,
+      125.715
+    ]
+  ],
+  "inference": "classifier.predict_dr - the same path the product runs",
+  "splits": {
+    "all": {
+      "n": 516,
+      "qwk": 0.672131,
+      "confusion_matrix": [
+        [
+          79,
+          31,
+          58,
+          0,
+          0
+        ],
+        [
+          9,
+          5,
+          11,
+          0,
+          0
+        ],
+        [
+          3,
+          8,
+          152,
+          5,
+          0
+        ],
+        [
+          0,
+          1,
+          64,
+          25,
+          3
+        ],
+        [
+          0,
+          0,
+          23,
+          22,
+          17
+        ]
+      ],
+      "referable_prevalence": 0.625969,
+      "referable": {
+        "tp": 311,
+        "fp": 69,
+        "tn": 124,
+        "fn": 12,
+        "sensitivity": 0.9628482972136223,
+        "specificity": 0.6424870466321243,
+        "roc_auc": 0.961806
+      }
+    },
+    "official_test": {
+      "n": 103,
+      "qwk": 0.477269,
+      "confusion_matrix": [
+        [
+          5,
+          10,
+          19,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          27,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          12,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          2,
+          4
+        ]
+      ],
+      "referable_prevalence": 0.621359,
+      "referable": {
+        "tp": 60,
+        "fp": 23,
+        "tn": 16,
+        "fn": 4,
+        "sensitivity": 0.9375,
+        "specificity": 0.41025641025641024,
+        "roc_auc": 0.916266
+      }
+    }
+  },
+  "quality_gate": {
+    "would_refuse": 3,
+    "of": 516,
+    "note": "Observed, not applied. Every image was graded so the figures stay comparable with published IDRiD results."
+  },
+  "calibration_transfer": {
+    "platt_a": 3.998704361339536,
+    "platt_b": -2.9504809037571467,
+    "fitted_on": "DDR valid, ensemble scores",
+    "ece_on_idrid": 0.111954,
+    "mean_predicted": 0.736051,
+    "actual_prevalence": 0.625969,
+    "note": "Calibration is population-specific. IDRiD's referable prevalence differs from APTOS's, so the APTOS-fitted calibration is expected to drift here; the drift is measured rather than assumed, and the shipped calibration is not refitted on IDRiD."
+  },
+  "caveat": "External validation on a public dataset. Not clinical validation, and not a claim of performance in deployment."
+}

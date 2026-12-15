@@ -1,10 +1,13 @@
 """FastAPI application for the DR screening platform."""
 
 import io
+import os
+from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from . import db
@@ -14,7 +17,7 @@ from .contract import (
     ReviewAction,
     ScreeningRequest,
 )
-from .services import pipeline, rag, simulation
+from .services import pipeline, rag, report, simulation
 from .services.pipeline import ASSET_DIR
 
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
@@ -99,6 +102,20 @@ def get_screening(screening_id: str) -> dict:
     return result
 
 
+@app.get("/screening/{screening_id}/report.pdf")
+def screening_report(screening_id: str) -> Response:
+    """The printable report, rendered from the stored result."""
+    with db.session() as conn:
+        result = db.get_screening(conn, screening_id)
+        context = db.report_context(conn, screening_id)
+    if result is None or context is None:
+        raise HTTPException(404, "Screening not found.")
+    pdf = report.build_pdf(result, context["created_at"], context["patient"],
+                           context["reviews"], ASSET_DIR)
+    return Response(pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="screening-{screening_id}.pdf"'})
+
+
 @app.get("/patients/{patient_ref}/history")
 def history(patient_ref: str) -> list[dict]:
     with db.session() as conn:
@@ -151,3 +168,16 @@ def asset(filename: str) -> FileResponse:
     if not path.is_file() or ASSET_DIR.resolve() not in path.parents:
         raise HTTPException(404, "Asset not found.")
     return FileResponse(path)
+
+
+# --- Hosted demo ----------------------------------------------------------------
+# Off unless the environment points at the built UI. The public demo runs the API
+# and the UI as one service, so the browser calls the API on its own origin and
+# the CORS list above does not have to name the host. Mounted last, so every API
+# route above still wins.
+_static = os.environ.get("DRISHTI_STATIC")
+_samples = os.environ.get("DRISHTI_SAMPLES")
+if _samples and Path(_samples).is_dir():
+    app.mount("/samples", StaticFiles(directory=_samples), name="samples")
+if _static and Path(_static).is_dir():
+    app.mount("/", StaticFiles(directory=_static, html=True), name="ui")

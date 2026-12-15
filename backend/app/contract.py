@@ -35,9 +35,21 @@ class QualityStatus(str, Enum):
 
 
 class LesionType(str, Enum):
+    """The four classes IDRiD and DDR annotate at pixel level, plus NV.
+
+    Hard and soft exudates are separate findings - lipid deposits against
+    cotton-wool spots of retinal ischaemia - so they are separate classes, not
+    one "exudate". (Changed 2026-12-13, before any detector emitted lesions,
+    so no stored result used the old single "exudate" value.)
+
+    Neovascularization stays in the vocabulary but nothing emits it: no public
+    pixel-level NV masks exist, so it is out of scope, said explicitly.
+    """
+
     MICROANEURYSM = "microaneurysm"
     HEMORRHAGE = "hemorrhage"
-    EXUDATE = "exudate"
+    HARD_EXUDATE = "hard_exudate"
+    SOFT_EXUDATE = "soft_exudate"
     NEOVASCULARIZATION = "neovascularization"
 
 
@@ -110,12 +122,24 @@ class EyeResult(BaseModel):
     overlay_url: str | None = None
     image_url: str | None = None
 
+    #: Anatomy, for orientation rather than diagnosis: full-size transparent
+    #: PNGs aligned to `image_url`. Optional (added 2026-12-13), so results
+    #: stored before then still load.
+    vessel_url: str | None = None
+    optic_disc_url: str | None = None
+
     model_version: str
     threshold_version: str
 
     #: Set when the eye needs to be photographed again.
     recapture_required: bool = False
     recapture_reason: str | None = None
+
+    #: Set when the photograph is fine but the grading model's output is not
+    #: one it produces on real photographs: no grade is given and an
+    #: ophthalmologist grades the image. Optional (added 2026-12-14).
+    manual_review_required: bool = False
+    manual_review_reason: str | None = None
 
 
 # --- Patient level ----------------------------------------------------------
@@ -142,6 +166,9 @@ class PatientResult(BaseModel):
 
     recapture_required: bool = False
     recapture_eyes: list[Eye] = []
+
+    manual_review_required: bool = False
+    manual_review_eyes: list[Eye] = []
 
     summary: str = ""
     disclaimer: str = (

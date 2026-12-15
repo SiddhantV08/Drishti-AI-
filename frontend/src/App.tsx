@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CaseView } from "./components/CaseView";
+import { DemoBanner } from "./components/DemoSamples";
 import { PatientResultView } from "./components/PatientResultView";
 import { ProvenanceBar } from "./components/ProvenanceBar";
 import { ReviewQueue } from "./components/ReviewQueue";
@@ -33,6 +34,7 @@ export default function App() {
         <h1>Diabetic retinopathy screening</h1>
         <p className="masthead-flow readout">capture · check · analyse · explain · refer</p>
       </header>
+      <DemoBanner />
 
       <nav className="tabs" role="tablist">
         {TABS.map(([key, label]) => (

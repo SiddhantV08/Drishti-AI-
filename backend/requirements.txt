@@ -15,3 +15,5 @@ onnxruntime
 # an in-memory copy of the network.
 onnx
 opencv-python-headless
+# The printable screening report (services/report.py).
+reportlab

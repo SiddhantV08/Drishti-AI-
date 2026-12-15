@@ -5,9 +5,8 @@ enhanced and pushed through the classifier anyway: enhancing a blurred
 photograph invents contrast that was never in the retina, which is worse than
 rejecting it.
 
-MATLAB (adapthisteq / imreducehaze) owns this in the final pipeline. This
-numpy implementation keeps the demo alive if the engine is unavailable and
-gives us a reference to compare the MATLAB output against.
+The enhanced copy is for the quality re-assessment and for display; the
+networks read the photograph as captured (see services/pipeline.py).
 """
 
 import numpy as np

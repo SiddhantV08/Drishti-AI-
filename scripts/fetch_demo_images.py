@@ -58,7 +58,9 @@ def fetch(image_id: str) -> Path:
 
     subprocess.run(
         [
-            "uvx", "--from", "kaggle", "kaggle", "competitions", "download",
+            # The kaggle CLI imports six without declaring it.
+            "uvx", "--with", "six", "--from", "kaggle", "kaggle",
+            "competitions", "download",
             "-c", "aptos2019-blindness-detection",
             "-f", f"train_images/{image_id}.png",
             "-p", str(DEST),
@@ -66,11 +68,17 @@ def fetch(image_id: str) -> Path:
         check=True,
     )
 
-    archive = DEST / f"{image_id}.png.zip"
-    if archive.exists():
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(DEST)
-        archive.unlink()
+    # Newer CLIs mirror the remote path, landing the file in train_images/.
+    for got in list(DEST.rglob(f"{image_id}.png*")):
+        if got.suffix == ".zip":
+            with zipfile.ZipFile(got) as z:
+                z.extractall(DEST)
+            got.unlink()
+        elif got != png:
+            got.replace(png)
+    for sub in DEST.iterdir():
+        if sub.is_dir() and not any(sub.iterdir()):
+            sub.rmdir()
     return png
 
 

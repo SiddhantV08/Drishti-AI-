@@ -49,9 +49,9 @@ the whole team.
 
 ```
 React (frontend/) → FastAPI (backend/) → SQLite
-                          ├→ vision pipeline (MATLAB, ONNX net from Kaggle)
-                          └→ RAG (curated markdown + numpy cosine)
-Simulink/SimEvents → scenario JSON → dashboard
+                          ├→ vision pipeline (ONNX networks via onnxruntime)
+                          └→ clinical assistant (guideline passages, BM25)
+services/simulation.py (stochastic, seeded) → dashboard
 ```
 
 Pipeline order, enforced in `services/pipeline.py`:
@@ -64,19 +64,21 @@ change. The demo must never break while intelligence is filled in behind it.
 
 ## Stubs
 
-`lesions.py`, `rag.py`, `simulation.py` are stubs. `rag.py` and
-`simulation.py` are deterministic — the same input always yields the same
-result — so demo rehearsals reproduce. Seeds hash the **whole** image: a fundus
-photo opens with the black surround, so hashing a prefix gives every patient the
-same result.
+`rag.py` quotes verbatim, cited passages (BM25) from open-access Indian
+guidelines and generated model documentation; no language model writes the
+answer, and an uncovered question gets "no passage answers this".
 
-`lesions.py` is the exception, and deliberately: it returns nothing at all. A
+`lesions.py` and `anatomy.py` run real segmentation networks when their ONNX
+weights and cards are present, and return nothing at all when they are not. A
 stub that invents per-class counts puts a fabricated clinical finding into the
-UI's evidence panel and into the patient summary. Leave it silent until the
-detector is real.
+UI's evidence panel and into the patient summary, so absence stays silent.
+
+`simulation.py` is a seeded stochastic simulation. It reads the model's
+operating point from `experiments/validation/`; prevalence and resource figures
+are scenario inputs and are labelled as assumed wherever they appear.
 
 Real already: `quality.py`, `enhancement.py`, `fusion.py`, `classifier.py`,
-`explain.py`.
+`explain.py`, `report.py`, `simulation.py`, `rag.py`.
 
 ## Working here
 

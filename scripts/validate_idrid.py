@@ -44,6 +44,8 @@ IDRID = ROOT / "local-data" / "idrid" / "B.%20Disease%20Grading" / "B. Disease G
 IMAGES = IDRID / "1. Original Images"
 TRUTH = IDRID / "2. Groundtruths"
 OUT_DIR = ROOT / "experiments" / "validation"
+#: One record per model, so validating v2 never overwrites v1's figure.
+RECORD_NAME = "idrid_v2.json" if classifier.IS_V2 else "idrid.json"
 
 SPLITS = {
     "train": ("a. Training Set", "a. IDRiD_Disease Grading_Training Labels.csv"),
@@ -85,10 +87,24 @@ def probe_image() -> Image.Image:
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
+#: Every image's score, kept locally (not committed) so a later change of cut
+#: points can be evaluated without re-running every image.
+SCORES_DIR = ROOT / "local-data" / "validation-scores"
+
+
+def save_scores(name: str, ids: list, truth, raw) -> None:
+    SCORES_DIR.mkdir(parents=True, exist_ok=True)
+    with (SCORES_DIR / f"{name}.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "label", "raw"])
+        w.writerows(zip(ids, (int(t) for t in truth), (float(r) for r in raw)))
+
+
 def preprocess_signature() -> list[list[float]]:
     """An 8x8 mean-pooled fingerprint of `classifier.preprocess` on that probe."""
     out = classifier.preprocess(probe_image())
-    pooled = out.reshape(8, 57, 8, 57, 3).mean(axis=(1, 3, 4))
+    cell = classifier.SIZE // 8  # 57 at v1's 456 px, 64 at v2's 512 px
+    pooled = out.reshape(8, cell, 8, cell, 3).mean(axis=(1, 3, 4))
     return [[round(float(v), 3) for v in row] for row in pooled]
 
 
@@ -171,7 +187,7 @@ def main() -> None:
     rows += [(p, g, "test") for p, g in load_split("test")]
     print(f"{len(rows)} images")
 
-    raw, truth, pred, split, gated = [], [], [], [], 0
+    raw, truth, pred, split, gated, out_of_range, ids = [], [], [], [], 0, 0, []
     started = time.time()
     for i, (path, grade, which) in enumerate(rows, 1):
         img = Image.open(path).convert("RGB")
@@ -183,6 +199,8 @@ def main() -> None:
             gated += 1
 
         out = classifier.predict_dr(img)
+        out_of_range += not out["in_range"]
+        ids.append(f"{which}/{Path(path).name}")
         raw.append(out["raw_logit"])
         pred.append(out["grade"])
         truth.append(grade)
@@ -194,6 +212,7 @@ def main() -> None:
 
     raw = np.array(raw)
     truth = np.array(truth)
+    save_scores(RECORD_NAME.removesuffix(".json"), ids, truth, raw)
     pred = np.array(pred)
     split = np.array(split)
 
@@ -206,7 +225,7 @@ def main() -> None:
 
     record = {
         "dataset": "IDRiD Disease Grading (Indian Diabetic Retinopathy Image Dataset)",
-        "trained_on": "APTOS 2019",
+        "trained_on": "APTOS 2019 + DDR train" if classifier.IS_V2 else "APTOS 2019",
         "source": "kaggle: aaryapatel98/indian-diabetic-retinopathy-image-dataset",
         "licence": "CC BY 4.0",
         "model_version": classifier.MODEL_VERSION,
@@ -217,6 +236,9 @@ def main() -> None:
             "all": summarise(truth, pred, raw),
             "official_test": summarise(truth[official], pred[official], raw[official]),
         },
+        "model_out_of_range": {"n": out_of_range, "of": len(rows),
+                               "note": "Graded anyway here, as published results are; "
+                                       "the product would withhold the grade."},
         "quality_gate": {
             "would_refuse": gated,
             "of": len(rows),
@@ -228,7 +250,7 @@ def main() -> None:
         "calibration_transfer": {
             "platt_a": classifier.PLATT_A,
             "platt_b": classifier.PLATT_B,
-            "fitted_on": "APTOS out-of-fold",
+            "fitted_on": "DDR valid, ensemble scores" if classifier.IS_V2 else "APTOS out-of-fold",
             "ece_on_idrid": round(ece(transferred, referable), 6),
             "mean_predicted": round(float(transferred.mean()), 6),
             "actual_prevalence": round(float(referable.mean()), 6),
@@ -247,7 +269,7 @@ def main() -> None:
     }
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / "idrid.json").write_text(json.dumps(record, indent=2) + "\n")
+    (OUT_DIR / RECORD_NAME).write_text(json.dumps(record, indent=2) + "\n")
 
     a = record["splits"]["all"]
     print(f"\n--- IDRiD, all {a['n']} graded images (none seen in training) ---")
@@ -265,7 +287,7 @@ def main() -> None:
     print(f"\nECE of APTOS calibration on IDRiD   {t['ece_on_idrid']:.4f}")
     print(f"mean predicted {t['mean_predicted']:.4f} vs actual {t['actual_prevalence']:.4f}")
     print(f"quality gate would refuse {gated}/{len(rows)}")
-    print(f"\nwrote {OUT_DIR / 'idrid.json'}")
+    print(f"\nwrote {OUT_DIR / RECORD_NAME}")
 
 
 if __name__ == "__main__":
