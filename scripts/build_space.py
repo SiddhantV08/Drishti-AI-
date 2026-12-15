@@ -56,7 +56,7 @@ def main() -> None:
     deploy.mkdir(parents=True)
     models = ROOT / "matlab" / "models"
     (deploy / "weights.sha256").write_text(
-        "".join(f"{sha256(models / w)} {w}\n" for w in WEIGHTS))
+        "".join(f"{sha256(models / w)} {w}\n" for w in WEIGHTS), newline="\n")
     shutil.copy(ROOT / "deploy" / "space" / "Dockerfile", OUT / "Dockerfile")
     shutil.copy(ROOT / "deploy" / "space" / "README.md", OUT / "README.md")
 
