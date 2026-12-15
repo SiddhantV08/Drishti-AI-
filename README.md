@@ -11,6 +11,11 @@ completed as an independent project.
 
 **Capture → check → grade → explain → refer.**
 
+![A screening result: the blurred left eye is refused and sent for recapture with no grade; the right eye is graded proliferative DR, urgent, with its lesion and optic disc maps and attention map](docs/images/screening-result.png)
+
+*Sample photographs from IDRiD (Porwal et al., 2018, CC BY 4.0); the left one was
+blurred on purpose to show the quality gate.*
+
 ## What is in it
 
 | Stage | How |
