@@ -217,6 +217,7 @@ Python 3.12+ and Node 20+. On Windows the venv interpreter is
 python -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
 cd frontend && npm install && cd ..
+gh release download models-v2 --dir matlab/models   # model weights (~310 MB)
 
 # API on :8000
 cd backend && PYTHONPATH=. ../.venv/bin/python -m uvicorn app.main:app --reload
@@ -283,5 +284,8 @@ docs/progress-log.md        what was done, when, and why
   nothing downstream uses it.
 - The referral probability's calibration drifts on new populations; the drift
   is measured above, not hidden.
+- The guidelines assistant retrieves passages by word overlap. Its quotes are
+  verbatim and cited, but it can return a long passage that only partly
+  answers the question.
 - The deployment simulation's staffing, bandwidth and timing figures are
   assumptions; only the model's accuracy and the prevalence are sourced.
