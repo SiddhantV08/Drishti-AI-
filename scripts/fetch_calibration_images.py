@@ -28,13 +28,19 @@ PER_GRADE = 8
 
 def kaggle(*args: str) -> None:
     subprocess.run(
-        ["uvx", "--from", "kaggle", "kaggle", "competitions", *args],
+        # The kaggle CLI imports six without declaring it.
+        ["uvx", "--with", "six", "--from", "kaggle", "kaggle", "competitions", *args],
         check=True,
         capture_output=True,
     )
 
 
 def unzip_into(directory: Path) -> None:
+    # Newer CLIs mirror the remote path, landing files in train_images/.
+    for sub in [d for d in directory.iterdir() if d.is_dir()]:
+        for f in sub.iterdir():
+            f.replace(directory / f.name)
+        sub.rmdir()
     for archive in directory.glob("*.zip"):
         with zipfile.ZipFile(archive) as z:
             z.extractall(directory)

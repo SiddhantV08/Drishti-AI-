@@ -1,0 +1,87 @@
+{
+  "dataset": "DDR official test split, grades 0-4",
+  "role": "held-out test (same source as part of the training data; not external)",
+  "model": "efficientnet_b3-ordinal-ens4-hflip",
+  "card_sha256": "d4325c83c61746b35d9ee9e76b69f7bcc710e364891e3bdc6233fcfe665ae8a8",
+  "grade_thresholds": [
+    0.40987085585976635,
+    0.8998112272454092,
+    2.524342492821369,
+    3.119119547412354
+  ],
+  "metrics": {
+    "n": 3759,
+    "qwk": 0.804107,
+    "confusion_matrix": [
+      [
+        1781,
+        84,
+        15,
+        0,
+        0
+      ],
+      [
+        69,
+        60,
+        59,
+        1,
+        0
+      ],
+      [
+        264,
+        218,
+        777,
+        76,
+        9
+      ],
+      [
+        0,
+        1,
+        30,
+        32,
+        8
+      ],
+      [
+        1,
+        6,
+        84,
+        62,
+        122
+      ]
+    ],
+    "referable_prevalence": 0.449588,
+    "referable": {
+      "tp": 1200,
+      "fp": 75,
+      "tn": 1994,
+      "fn": 490,
+      "sensitivity": 0.7100591715976331,
+      "specificity": 0.9637506041565974,
+      "roc_auc": 0.94013
+    }
+  },
+  "missed_referable_by_grade": {
+    "2": {
+      "label": "Moderate NPDR",
+      "n": 1344,
+      "missed": 482
+    },
+    "3": {
+      "label": "Severe NPDR",
+      "n": 71,
+      "missed": 1
+    },
+    "4": {
+      "label": "Proliferative DR",
+      "n": 275,
+      "missed": 7
+    }
+  },
+  "calibration": {
+    "ece": 0.116981,
+    "mean_predicted": 0.332606,
+    "actual_prevalence": 0.449588
+  },
+  "inference": "Kaggle, PyTorch fp32, the exported ensemble's own forward pass",
+  "caveat": "Benchmark performance on public datasets. Not clinical validation, and not a claim of performance in deployment."
+}

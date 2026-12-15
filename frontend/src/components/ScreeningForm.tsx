@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { analyze } from "../api";
+import { DemoSamples, IS_DEMO } from "./DemoSamples";
 import type { ScreeningFormState } from "../lib/screeningForm";
 import "./ScreeningForm.css";
 
@@ -59,6 +60,7 @@ export function ScreeningForm({
 
   return (
     <section className="screening-form">
+      {IS_DEMO && <DemoSamples setForm={setForm} />}
       <div className="form-grid">
         <label className="field">
           <span className="field-name">Patient ID</span>

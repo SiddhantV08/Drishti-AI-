@@ -1,0 +1,254 @@
+{
+  "model": "efficientnet_b3-ordinal-ens5-hflip",
+  "onnx": "dr_effnetb3_ordinal_ens5.onnx",
+  "image_size": 512,
+  "preprocessing": "PIL decode, ben-graham circle-crop + gaussian subtraction",
+  "trained_on": "APTOS 2019 train (3,662) + DDR train split (grades 0-4), 5-fold, EMA",
+  "grade_thresholds": [
+    0.26773010513355594,
+    0.7438213987813024,
+    2.6956899222036736,
+    3.373033290150251
+  ],
+  "calibration": {
+    "platt_a": 3.998704361339536,
+    "platt_b": -2.9504809037571467,
+    "temperature": 0.9559865371448366,
+    "ece_cross_validated": 0.037866,
+    "ece_in_sample": 0.038723,
+    "reliability": [
+      {
+        "lo": 0.0,
+        "hi": 0.06666666666666667,
+        "n": 1037,
+        "confidence": 0.031252026274618504,
+        "accuracy": 0.0048216007714561235
+      },
+      {
+        "lo": 0.06666666666666667,
+        "hi": 0.13333333333333333,
+        "n": 177,
+        "confidence": 0.09324496894381486,
+        "accuracy": 0.07909604519774012
+      },
+      {
+        "lo": 0.13333333333333333,
+        "hi": 0.2,
+        "n": 90,
+        "confidence": 0.1667578396031258,
+        "accuracy": 0.28888888888888886
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.26666666666666666,
+        "n": 37,
+        "confidence": 0.23046457362992318,
+        "accuracy": 0.40540540540540543
+      },
+      {
+        "lo": 0.26666666666666666,
+        "hi": 0.3333333333333333,
+        "n": 30,
+        "confidence": 0.2914227872602821,
+        "accuracy": 0.5666666666666667
+      },
+      {
+        "lo": 0.3333333333333333,
+        "hi": 0.4,
+        "n": 36,
+        "confidence": 0.3676677627372468,
+        "accuracy": 0.5277777777777778
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.4666666666666667,
+        "n": 18,
+        "confidence": 0.4352898515718414,
+        "accuracy": 0.5
+      },
+      {
+        "lo": 0.4666666666666667,
+        "hi": 0.5333333333333333,
+        "n": 20,
+        "confidence": 0.49594065765039935,
+        "accuracy": 0.45
+      },
+      {
+        "lo": 0.5333333333333333,
+        "hi": 0.6,
+        "n": 24,
+        "confidence": 0.5585970554761613,
+        "accuracy": 0.8333333333333334
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.6666666666666666,
+        "n": 27,
+        "confidence": 0.6325239536349021,
+        "accuracy": 0.8518518518518519
+      },
+      {
+        "lo": 0.6666666666666666,
+        "hi": 0.7333333333333333,
+        "n": 19,
+        "confidence": 0.6998376615275882,
+        "accuracy": 0.8421052631578947
+      },
+      {
+        "lo": 0.7333333333333333,
+        "hi": 0.8,
+        "n": 15,
+        "confidence": 0.7605372484008549,
+        "accuracy": 0.8
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.8666666666666667,
+        "n": 27,
+        "confidence": 0.8358396227881401,
+        "accuracy": 0.7037037037037037
+      },
+      {
+        "lo": 0.8666666666666667,
+        "hi": 0.9333333333333333,
+        "n": 64,
+        "confidence": 0.9047139351965781,
+        "accuracy": 0.859375
+      },
+      {
+        "lo": 0.9333333333333333,
+        "hi": 1.0,
+        "n": 882,
+        "confidence": 0.9933790576660526,
+        "accuracy": 0.9807256235827665
+      }
+    ]
+  },
+  "fitted_on": {
+    "split": "DDR official valid, grades 0-4",
+    "n": 2503,
+    "note": "Cut points and calibration are fitted on these images, so the metrics below are in-sample for the operating point. The held-out figures are the DDR test, IDRiD and Messidor-2 records.",
+    "metrics": {
+      "n": 2503,
+      "qwk": 0.901777,
+      "confusion_matrix": [
+        [
+          1153,
+          93,
+          7,
+          0,
+          0
+        ],
+        [
+          40,
+          44,
+          41,
+          1,
+          0
+        ],
+        [
+          17,
+          87,
+          711,
+          75,
+          5
+        ],
+        [
+          0,
+          0,
+          22,
+          18,
+          7
+        ],
+        [
+          1,
+          4,
+          41,
+          35,
+          101
+        ]
+      ],
+      "referable_prevalence": 0.449061,
+      "referable": {
+        "tp": 1015,
+        "fp": 49,
+        "tn": 1330,
+        "fn": 109,
+        "sensitivity": 0.9030249110320284,
+        "specificity": 0.9644670050761421,
+        "roc_auc": 0.984686
+      }
+    }
+  },
+  "oof_diagnostics": {
+    "aptos": {
+      "n": 3662,
+      "referable_roc_auc": 0.97213
+    },
+    "ddr": {
+      "n": 6260,
+      "referable_roc_auc": 0.960586
+    }
+  },
+  "target_sensitivity": 0.9,
+  "run": {
+    "config": {
+      "batch": 32,
+      "epochs": 15,
+      "warmup_epochs": 1,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "ema_decay": 0.999,
+      "folds": 5,
+      "seed": 42,
+      "loss": "smooth_l1"
+    },
+    "counts": [
+      {
+        "role": "test",
+        "source": "ddr",
+        "n": 3759
+      },
+      {
+        "role": "train",
+        "source": "aptos",
+        "n": 3662
+      },
+      {
+        "role": "train",
+        "source": "ddr",
+        "n": 6260
+      },
+      {
+        "role": "tune",
+        "source": "ddr",
+        "n": 2503
+      }
+    ],
+    "versions": {
+      "python": "3.13.16",
+      "torch": "2.11.0+cu130",
+      "timm": "1.0.30",
+      "cv2": "4.14.0",
+      "PIL": "13.0.0"
+    },
+    "timings": {
+      "fold0_minutes": 0.9,
+      "fold1_minutes": 0.9,
+      "fold2_minutes": 0.9,
+      "fold3_minutes": 0.9,
+      "fold4_minutes": 43.9,
+      "total_minutes": 86.1
+    },
+    "onnx_parity": {
+      "checked": true,
+      "where": "local onnxruntime 1.32.0, product preprocessing (backend classifier.model_input)",
+      "against": "scores recorded by the Kaggle run (tune/test_predictions.csv)",
+      "images": 328,
+      "max_abs_diff": 0.06030850311279301,
+      "mean_abs_diff": 0.00018454433849959963,
+      "p99_abs_diff": 4.670597229035076e-06
+    }
+  },
+  "caveat": "Benchmark performance on public datasets. Not clinical validation, and not a claim of performance in deployment."
+}

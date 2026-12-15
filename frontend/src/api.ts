@@ -22,8 +22,17 @@ export interface QualityReport {
   enhancement_applied: boolean;
 }
 
+/** Mirrors contract.LesionType. Nothing emits neovascularization: no public
+ *  pixel-level NV masks exist, so it is out of scope. */
+export type LesionType =
+  | "microaneurysm"
+  | "hemorrhage"
+  | "hard_exudate"
+  | "soft_exudate"
+  | "neovascularization";
+
 export interface Lesion {
-  type: string;
+  type: LesionType;
   count: number;
   area_px: number;
   mask_url: string | null;
@@ -43,10 +52,16 @@ export interface EyeResult {
   lesions: Lesion[];
   gradcam_url: string | null;
   image_url: string | null;
+  /** Absent on results stored before 2026-12-13. */
+  vessel_url?: string | null;
+  optic_disc_url?: string | null;
   model_version: string;
   threshold_version: string;
   recapture_required: boolean;
   recapture_reason: string | null;
+  /** The model's output was outside its valid range; no grade. Absent before 2026-12-14. */
+  manual_review_required?: boolean;
+  manual_review_reason?: string | null;
 }
 
 export interface PatientResult {
@@ -62,6 +77,8 @@ export interface PatientResult {
   referral_probability: number | null;
   recapture_required: boolean;
   recapture_eyes: Eye[];
+  manual_review_required?: boolean;
+  manual_review_eyes?: Eye[];
   summary: string;
   disclaimer: string;
 }
@@ -76,6 +93,11 @@ export interface QueueRow {
   review_status: string;
 }
 
+export interface MeanCI {
+  mean: number;
+  ci95: number;
+}
+
 export interface ScenarioResult {
   scenario: string;
   patients_per_day: number;
@@ -87,9 +109,23 @@ export interface ScenarioResult {
   doctor_utilization_without_ai: number;
   meets_demand: boolean;
   source: string;
+  replications: number;
+  operating_point: {
+    sensitivity: number;
+    specificity: number;
+    ungradable_rate: number;
+    source: string;
+  };
+  config: { referable_prevalence: number; doctor_review_sec: number } & Record<string, unknown>;
+  specialist_wait_days: { median: MeanCI; p90: MeanCI };
+  per_year: Record<"screened" | "referred" | "false_referrals" | "missed_referable" | "recaptures", MeanCI>;
 }
 
 export const assetUrl = (path: string | null) => (path ? `${BASE}${path}` : null);
+
+/** The printable report, rendered by the backend from the stored result. */
+export const reportUrl = (screeningId: string) =>
+  `${BASE}/screening/${encodeURIComponent(screeningId)}/report.pdf`;
 
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -123,8 +159,15 @@ export async function scenarios(): Promise<ScenarioResult[]> {
   return json(await fetch(`${BASE}/simulation/scenarios`));
 }
 
+/** Verbatim, cited guideline passages. The assistant never sets a grade. */
+export interface ClinicalAnswer {
+  answer: string;
+  citations: { title: string; source: string; snippet: string }[];
+  grounded_in_model_output: boolean;
+}
+
 export async function askClinical(question: string, screeningId?: string) {
-  return json<{ answer: string; citations: { title: string; source: string }[] }>(
+  return json<ClinicalAnswer>(
     await fetch(`${BASE}/clinical/ask`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

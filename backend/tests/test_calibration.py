@@ -58,10 +58,21 @@ def test_temperature_is_fitted_rather_than_a_placeholder():
 def test_fitted_constants_match_the_run_that_produced_them():
     """Catches a constant hand-edited without re-running the fit."""
     recorded = json.loads(classifier.CALIBRATION_PATH.read_text())
-    assert classifier.PLATT_A == recorded["platt_a"]
-    assert classifier.PLATT_B == recorded["platt_b"]
-    assert classifier.TEMPERATURE == recorded["temperature"]
+    assert classifier.V1_PLATT_A == recorded["platt_a"]
+    assert classifier.V1_PLATT_B == recorded["platt_b"]
+    assert classifier.V1_TEMPERATURE == recorded["temperature"]
     assert recorded["n"] == 3662
+
+
+def test_active_constants_belong_to_the_active_model():
+    """v1's calibration applied to v2's scores would be a wrong probability
+    with nothing on screen to show it."""
+    if classifier.IS_V2:
+        cal = json.loads(classifier.V2_CARD.read_text())["calibration"]
+        expected = (cal["platt_a"], cal["platt_b"], cal["temperature"])
+    else:
+        expected = (classifier.V1_PLATT_A, classifier.V1_PLATT_B, classifier.V1_TEMPERATURE)
+    assert (classifier.PLATT_A, classifier.PLATT_B, classifier.TEMPERATURE) == expected
 
 
 def test_recorded_calibration_reports_a_real_error():
@@ -98,7 +109,6 @@ def test_worse_eye_drives_the_reported_referral_probability():
     assert merged.referral_probability == 0.97
 
 
-@needs_weights
 @needs_labels
 def test_calibration_reproduces_from_the_out_of_fold_run():
     """Refit from the committed predictions and the APTOS labels, independently
@@ -124,5 +134,5 @@ def test_calibration_reproduces_from_the_out_of_fold_run():
         if np.max(np.abs(step)) < 1e-12:
             break
 
-    assert abs(a - classifier.PLATT_A) < 1e-4
-    assert abs(b - classifier.PLATT_B) < 1e-4
+    assert abs(a - classifier.V1_PLATT_A) < 1e-4
+    assert abs(b - classifier.V1_PLATT_B) < 1e-4

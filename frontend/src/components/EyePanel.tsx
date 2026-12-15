@@ -1,4 +1,5 @@
 import { assetUrl, type EyeResult } from "../api";
+import { EvidenceOverlay } from "./EvidenceOverlay";
 import { LesionEvidence } from "./LesionEvidence";
 import { QualityGauges } from "./QualityGauges";
 import "./EyePanel.css";
@@ -40,6 +41,7 @@ export function EyePanel({ eye }: { eye: EyeResult }) {
               </figcaption>
             </figure>
           )}
+          <EvidenceOverlay eye={eye} />
         </div>
       )}
 

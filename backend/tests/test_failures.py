@@ -8,6 +8,7 @@ match.
 """
 
 import json
+import math
 
 import pytest
 
@@ -62,7 +63,11 @@ def test_the_captures_shown_are_the_ones_the_rule_selects(record):
 
 
 def test_each_failure_carries_the_calibrated_referral_probability(record):
-    """The gallery quotes the same calibrated probability the product shows."""
+    """The gallery quotes the calibrated probability of the model it analyses.
+
+    The record is v1's APTOS out-of-fold analysis, so its probabilities come
+    from v1's calibration, whichever model the product currently runs."""
+    cal = json.loads((classifier.ROOT / "experiments" / "calibration" / "calibration.json").read_text())
     for f in record["failures"]:
-        expected = round(classifier.referral_probability(f["raw"]), 4)
+        expected = round(1.0 / (1.0 + math.exp(-(cal["platt_a"] * f["raw"] + cal["platt_b"]))), 4)
         assert abs(f["referral_probability"] - expected) < 1e-9

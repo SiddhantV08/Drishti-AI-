@@ -1,0 +1,102 @@
+{
+  "model": "unet-efficientnet-b3",
+  "onnx": "vessels_unet_b3.onnx",
+  "work": 1440,
+  "normalisation": {
+    "mean": [
+      123.67500305175781,
+      116.27999877929688,
+      103.52999877929688
+    ],
+    "std": [
+      58.39500045776367,
+      57.12000274658203,
+      57.375
+    ]
+  },
+  "threshold": 0.57,
+  "select": {
+    "n": 60,
+    "dice": 0.9399387144151237
+  },
+  "test": {
+    "dataset": "FIVES official test",
+    "n": 200,
+    "overall": {
+      "dice": 0.9277993219744365,
+      "sensitivity": 0.9153131302694701,
+      "specificity": 0.9940165451994982,
+      "accuracy": 0.9866301249931314,
+      "roc_auc": 0.9932159359916959
+    },
+    "by_group": {
+      "A": {
+        "dice": 0.9395767915111202,
+        "sensitivity": 0.9296596895114145,
+        "specificity": 0.9944770858077444,
+        "accuracy": 0.9879390399412831,
+        "roc_auc": 0.9931979346500636
+      },
+      "D": {
+        "dice": 0.9213121685037939,
+        "sensitivity": 0.9054212391732556,
+        "specificity": 0.9942409441729145,
+        "accuracy": 0.9864720219751476,
+        "roc_auc": 0.9932080441332034
+      },
+      "G": {
+        "dice": 0.9243724099094766,
+        "sensitivity": 0.909123016500808,
+        "specificity": 0.9952300464632851,
+        "accuracy": 0.9886744584859003,
+        "roc_auc": 0.9909108437162839
+      },
+      "N": {
+        "dice": 0.9245270992048246,
+        "sensitivity": 0.9143391600822814,
+        "specificity": 0.9920580890283117,
+        "accuracy": 0.9834330671338127,
+        "roc_auc": 0.9947755874346288
+      }
+    },
+    "group_names": {
+      "A": "AMD",
+      "D": "diabetic retinopathy",
+      "G": "glaucoma",
+      "N": "normal"
+    }
+  },
+  "test_protocol": "Pixels inside the field of view (retina mask), native 2048 px, pooled over all test images. Threshold chosen on the selection split only. ROC AUC from 1000-bin histograms.",
+  "weights_sha256": "ede1f5f88b4931adf2e89651212e63a6b6ca7353615b7a91f206932cef13934b",
+  "onnx_parity": {
+    "max_abs_prob_diff": 0.0019683837890625,
+    "mb": 50.3
+  },
+  "reference": {
+    "image": "838c87c63422.png",
+    "mean_prob": 0.043020714074373245,
+    "above_threshold": 66085
+  },
+  "training": {
+    "encoder": "efficientnet-b3",
+    "work": 1440,
+    "crop": 512,
+    "batch": 8,
+    "iterations": 8000,
+    "lr": 0.0003,
+    "best_select_dice": 0.9399387144151237,
+    "best_step": 7000,
+    "stopped_at_step": 7200,
+    "note": "Stopped at step 7,200 of 8,000 when the training process was stopped for low memory (2026-12-14 ~00:30). The checkpoint used is the best on the selection split among the checks that ran (every 1,000 steps); the step 8,000 check never ran. Written after the stop from history.json.",
+    "counts": {
+      "train": 538,
+      "select": 60
+    },
+    "minutes": null,
+    "versions": {
+      "torch": "2.11.0+cu128",
+      "smp": "0.6.0"
+    }
+  },
+  "caveat": "Vessel maps are model output for display and context, not a clinical measurement."
+}

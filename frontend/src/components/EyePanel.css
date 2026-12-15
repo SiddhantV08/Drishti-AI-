@@ -11,7 +11,7 @@
   color: var(--clear);
 }
 
-.eye-figures { display: grid; grid-template-columns: 1fr 1fr; gap: var(--step); }
+.eye-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--step); }
 .eye-figures[data-single="true"] { grid-template-columns: 1fr; max-width: 50%; }
 
 .eye-figures img {
