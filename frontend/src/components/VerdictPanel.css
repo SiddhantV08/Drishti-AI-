@@ -3,10 +3,11 @@
 .verdict-head { display: flex; flex-direction: column; gap: 6px; }
 
 .verdict-grade {
-  font-size: var(--t-2xl);
-  font-weight: 700;
+  font-size: var(--t-3xl);
+  font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.05;
+  animation: rise var(--settle) var(--ease) both;
 }
 
 .verdict-meta {
@@ -18,17 +19,18 @@
 }
 
 .tag {
-  font-family: var(--mono);
+  display: inline-block;
   font-size: var(--t-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 2px;
-  border: 1px solid currentColor;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
   white-space: nowrap;
+  color: var(--muted);
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
+.tag::first-letter { text-transform: uppercase; }
 .tag.referable { color: var(--retina); }
-.tag.urgent { color: var(--urgent); background: color-mix(in srgb, var(--urgent) 12%, transparent); }
+.tag.urgent { color: var(--urgent); }
 .tag.clear { color: var(--clear); }
 .tag.pending { color: var(--disc); }
 
@@ -36,7 +38,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--step);
-  border-top: 1px solid var(--vessel);
+  border-top: 1px solid var(--line);
   padding-top: calc(var(--step) * 2);
   font-size: var(--t-sm);
   max-width: var(--measure);
@@ -50,7 +52,8 @@
 /* The one genuine posterior in the system, so it is set above the derived
  * distribution and in primary ink while that stays tertiary. The size gap is
  * the claim: these two numbers do not carry the same weight of evidence. */
-.verdict-referral { font-size: var(--t-base); color: var(--sclera); }
-.verdict-provenance { font-size: var(--t-xs); color: var(--faint); }
+.verdict-referral { font-size: var(--t-base); color: var(--ink); }
+.verdict-referral .readout { font-size: var(--t-lg); font-weight: 500; }
+.verdict-provenance { display: block; font-size: var(--t-xs); color: var(--faint); }
 
 .verdict-summary { font-size: var(--t-sm); color: var(--muted); max-width: var(--measure); }

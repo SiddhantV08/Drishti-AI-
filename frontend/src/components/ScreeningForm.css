@@ -1,35 +1,123 @@
-.screening-form {
+.screening {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--step) * 2.5);
-  background: var(--panel);
-  border: 1px solid var(--vessel);
-  border-radius: var(--radius);
-  padding: calc(var(--step) * 3);
+  gap: calc(var(--step) * 3.5);
+  padding: calc(var(--step) * 4);
 }
 
-.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--step) * 2); }
-.form-eyes { grid-template-columns: repeat(2, 1fr); }
+.screening-intro h2 { font-size: var(--t-xl); }
+.screening-intro p { color: var(--muted); max-width: var(--measure); margin-top: 6px; }
+
+.screening-eyes { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--step) * 2.5); }
+
+.eyedrop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--step);
+}
+.eyedrop-label { font-family: var(--serif); font-size: var(--t-md); font-weight: 600; }
+
+/* The drop zone is a lightbox in waiting: the dark frame a photograph will sit
+ * in, outlined until one arrives. */
+.eyedrop-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  border: 1.5px dashed var(--line);
+  background: var(--sunk);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--quick), background var(--quick), transform var(--quick) var(--ease);
+}
+.eyedrop-zone:hover { border-color: var(--faint); }
+.eyedrop-zone[data-over="true"] {
+  border-color: var(--retina);
+  background: color-mix(in srgb, var(--retina) 8%, var(--sunk));
+  transform: scale(1.01);
+}
+.eyedrop-zone:focus-within { outline: 2px solid var(--retina); outline-offset: 2px; }
+.eyedrop-zone[data-loaded="true"] { border: none; background: var(--lightbox); }
+
+.eyedrop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.eyedrop-zone img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  animation: rise var(--settle) var(--ease) both;
+}
+
+.eyedrop-file {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(6px);
+  color: #f2efe9;
+  font-size: var(--t-xs);
+}
+
+.eyedrop-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 16px;
+  pointer-events: none;
+}
+.eyedrop-ring {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--faint);
+  background: radial-gradient(circle at 66% 44%, var(--faint) 0 5px, transparent 6px);
+  opacity: .7;
+  transition: transform var(--settle) var(--ease);
+}
+.eyedrop-zone:hover .eyedrop-ring { transform: scale(1.06); }
+.eyedrop-cta { font-weight: 500; }
+.eyedrop-sub { font-size: var(--t-sm); color: var(--muted); }
+
+.screening-patient { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: calc(var(--step) * 2); }
 
 .field { display: block; }
 .field-name { display: block; font-size: var(--t-sm); color: var(--muted); margin-bottom: 6px; }
-.field-loaded { display: block; color: var(--clear); font-size: var(--t-xs); margin-top: 5px; }
 
-.form-submit { display: flex; align-items: center; gap: calc(var(--step) * 2); flex-wrap: wrap; }
-
-button.primary {
-  background: var(--sclera);
-  color: var(--vitreous);
-  border: none;
-  border-radius: var(--radius);
-  font-size: var(--t-base);
-  font-weight: 600;
-  padding: calc(var(--step) * 1.5) calc(var(--step) * 3);
-}
+.screening-submit { display: flex; align-items: center; gap: calc(var(--step) * 2); flex-wrap: wrap; }
 
 .form-hint { font-size: var(--t-sm); color: var(--muted); }
 .form-error { font-size: var(--t-sm); color: var(--urgent); }
 
 @media (max-width: 760px) {
-  .form-grid, .form-eyes { grid-template-columns: 1fr; }
+  .screening { padding: calc(var(--step) * 2.5); }
+  .screening-eyes, .screening-patient { grid-template-columns: 1fr; }
 }
+
+/* While the photographs are read, a soft band of light sweeps across each one,
+ * the way a scanner passes over a page. */
+.screening[data-busy="true"] .eyedrop-zone[data-loaded="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgb(255 236 200 / 0%) 38%,
+    rgb(255 236 200 / 22%) 50%, rgb(255 236 200 / 0%) 62%, transparent 100%);
+  background-size: 100% 220%;
+  animation: scan 1.8s ease-in-out infinite;
+}
+@keyframes scan { from { background-position: 0 120%; } to { background-position: 0 -20%; } }
+.screening[data-busy="true"] .eyedrop-zone { pointer-events: none; }
+/* Working, not unavailable: the button stays solid while the photographs are read. */
+.screening[data-busy="true"] button.primary:disabled { opacity: 1; cursor: progress; }

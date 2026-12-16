@@ -1,39 +1,55 @@
 .ladder { margin: 0; padding: 0; list-style: none; }
 
 .ladder-row {
+  --step-delay: calc(var(--n) * 110ms + 250ms);
   display: grid;
   grid-template-columns: 28px 1fr auto;
   align-items: center;
   gap: calc(var(--step) * 1.5);
-  padding: calc(var(--step) * 1.25) calc(var(--step) * 1.5);
+  padding: 9px 12px;
   color: var(--muted);
-  border-left: 2px solid var(--vessel);
+  border-left: 2px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
-.ladder-num { font-size: var(--t-md); }
+.ladder-num { font-family: var(--serif); font-size: var(--t-md); }
 .ladder-label { font-size: var(--t-sm); }
 
-.ladder-row[data-active="true"] {
-  color: var(--sclera);
-  border-left-color: var(--reading);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--reading) 16%, transparent),
-    transparent 75%
-  );
+/* The rungs below the patient's grade flash briefly as the highlight passes. */
+.ladder-row[data-passed="true"] { animation: ladder-pass 480ms ease-out both; animation-delay: var(--step-delay); }
+@keyframes ladder-pass {
+  0%, 100% { background: transparent; border-left-color: var(--line); }
+  35% {
+    background: color-mix(in srgb, var(--reading) 10%, transparent);
+    border-left-color: var(--reading);
+  }
 }
+
+.ladder-row[data-active="true"] {
+  color: var(--ink);
+  border-left-color: var(--reading);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--reading) 16%, transparent), transparent 80%);
+  animation: ladder-land 700ms var(--ease) both;
+  animation-delay: var(--step-delay);
+}
+@keyframes ladder-land {
+  from { background-size: 0% 100%; border-left-color: var(--line); color: var(--muted); }
+  to { background-size: 100% 100%; }
+}
+.ladder-row[data-active="true"] { background-repeat: no-repeat; }
 .ladder-row[data-active="true"] .ladder-num {
   font-size: var(--t-lg);
   font-weight: 600;
   color: var(--reading);
 }
-.ladder-row[data-active="true"] .ladder-label { font-weight: 500; }
+.ladder-row[data-active="true"] .ladder-label { font-weight: 600; }
 
 .ladder-here {
-  font-family: var(--mono);
   font-size: var(--t-xs);
-  letter-spacing: 0.08em;
+  font-weight: 500;
   color: var(--reading);
+  animation: rise 400ms var(--ease) both;
+  animation-delay: calc(var(--step-delay) + 300ms);
 }
 
 /* The threshold is a real boundary, so it is drawn as a real line, labelled in
@@ -42,16 +58,15 @@
   display: flex;
   align-items: center;
   gap: var(--step);
-  margin: 2px 0;
+  margin: 4px 0;
   color: var(--retina);
-  font-family: var(--mono);
   font-size: var(--t-xs);
-  letter-spacing: 0.08em;
+  font-weight: 500;
   white-space: nowrap;
 }
 .ladder-threshold::after {
   content: "";
   flex: 1;
-  height: 1px;
-  background: var(--retina);
+  height: 0;
+  border-top: 1px dashed var(--retina);
 }

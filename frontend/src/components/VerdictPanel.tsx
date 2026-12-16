@@ -51,19 +51,19 @@ export function VerdictPanel({ result }: { result: PatientResult }) {
 
   const priority =
     result.priority === "urgent"
-      ? { cls: "urgent", text: "urgent referral" }
+      ? { cls: "urgent", text: "Urgent referral" }
       : result.referable
-        ? { cls: "referable", text: "referable" }
-        : { cls: "clear", text: "not referable" };
+        ? { cls: "referable", text: "Referable" }
+        : { cls: "clear", text: "Not referable" };
 
   return (
-    <section className="verdict">
+    <section className="verdict" key={result.screening_id}>
       <div className="verdict-head">
         <h2 className="verdict-grade" style={{ color: colourFor(result.grade) }}>
           {result.grade_label}
         </h2>
-        <p className="verdict-meta readout">
-          grade {result.grade}
+        <p className="verdict-meta">
+          Grade {result.grade}
           <span className={`tag ${priority.cls}`}>{priority.text}</span>
         </p>
       </div>
@@ -83,17 +83,16 @@ export function VerdictPanel({ result }: { result: PatientResult }) {
           </p>
         )}
         {result.referral_probability !== null && (
-          <p className="verdict-referral readout">
-            {pct(result.referral_probability)} likely referable
-            <span className="verdict-provenance">
-              {" "}
-              calibrated on held-out predictions
-            </span>
+          <p className="verdict-referral">
+            <span className="readout">{pct(result.referral_probability)}</span> probability
+            of referable DR
+            <span className="verdict-provenance">calibrated on held-out predictions</span>
           </p>
         )}
         {result.confidence !== null && (
-          <p className="verdict-likelihood readout">
-            grade likelihood (derived) {pct(result.confidence)}
+          <p className="verdict-likelihood">
+            Likelihood of exactly this grade (derived):{" "}
+            <span className="readout">{pct(result.confidence)}</span>
           </p>
         )}
       </div>

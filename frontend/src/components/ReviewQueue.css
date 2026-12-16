@@ -1,35 +1,35 @@
+/* A titled card for each of the secondary views. */
+.panel { padding: calc(var(--step) * 4); display: flex; flex-direction: column; gap: calc(var(--step) * 2.5); }
+.panel-head h2 { font-size: var(--t-xl); }
+.panel-head p { color: var(--muted); max-width: var(--measure); margin-top: 6px; }
+
 .queue { width: 100%; border-collapse: collapse; }
 
 .queue th {
   text-align: left;
-  font-family: var(--mono);
   font-size: var(--t-xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-  font-weight: 400;
-  padding: 0 0 var(--step);
-  border-bottom: 1px solid var(--vessel);
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
 }
 
 .queue td {
-  padding: calc(var(--step) * 1.5) 0;
-  border-bottom: 1px solid var(--vessel);
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid var(--line);
   font-size: var(--t-sm);
 }
+.queue tbody tr:last-child td { border-bottom: none; }
 
-.queue tbody tr:hover { background: color-mix(in srgb, var(--sclera) 3%, transparent); }
-.queue-grade { font-size: var(--t-md); }
+.queue-row { cursor: pointer; transition: background var(--quick); }
+.queue-row:hover { background: color-mix(in srgb, var(--retina) 5%, transparent); }
+.queue-row td:first-child { padding-left: 10px; border-radius: 8px 0 0 8px; }
+.queue-row:hover .queue-action .link { text-decoration-color: var(--retina); }
+
+.queue-grade { font-weight: 500; white-space: nowrap; }
+.queue-grade-n { font-family: var(--serif); font-size: var(--t-md); font-weight: 600; margin-right: 4px; }
 .queue-status { color: var(--muted); }
 .queue-action { text-align: right; }
 
 .queue-empty { color: var(--muted); font-size: var(--t-sm); }
-
-button.link {
-  background: none;
-  border: none;
-  color: var(--disc);
-  font-size: var(--t-sm);
-  padding: 0;
-}
-button.link:hover { text-decoration: underline; }

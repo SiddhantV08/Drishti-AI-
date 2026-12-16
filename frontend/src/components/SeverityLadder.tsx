@@ -9,6 +9,10 @@ import "./SeverityLadder.css";
  * and 2 - decides whether this patient sees an ophthalmologist. Drawing the
  * scale as a ladder with that boundary as a real rule shows both facts at
  * once, and shows them as properties of the scale rather than of our model.
+ *
+ * On arrival a highlight runs down the rungs and settles on the patient's
+ * grade, so the reader sees where the grade sits on the scale, not only its
+ * name. Every rung keeps its final state with motion turned off.
  */
 export function SeverityLadder({ grade }: { grade: number | null }) {
   return (
@@ -17,17 +21,18 @@ export function SeverityLadder({ grade }: { grade: number | null }) {
         <li key={g.n}>
           {g.n === REFERABLE_FROM_GRADE && (
             <p className="ladder-threshold">
-              <span>referral threshold</span>
+              <span>Referral threshold</span>
             </p>
           )}
           <span
             className="ladder-row"
             data-active={g.n === grade}
-            style={{ ["--reading" as string]: colourFor(g.n) }}
+            data-passed={grade !== null && g.n < grade}
+            style={{ ["--reading" as string]: colourFor(g.n), ["--n" as string]: g.n }}
           >
             <span className="ladder-num readout">{g.n}</span>
             <span className="ladder-label">{g.label}</span>
-            {g.n === grade && <span className="ladder-here">this patient</span>}
+            {g.n === grade && <span className="ladder-here">This patient</span>}
           </span>
         </li>
       ))}

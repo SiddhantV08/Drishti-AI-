@@ -1,60 +1,44 @@
-import { assetUrl, type EyeResult } from "../api";
-import { EvidenceOverlay } from "./EvidenceOverlay";
+import type { EyeResult } from "../api";
+import { colourFor } from "../lib/grade";
+import { EyeViewer } from "./EyeViewer";
 import { LesionEvidence } from "./LesionEvidence";
 import { QualityGauges } from "./QualityGauges";
 import "./EyePanel.css";
 
-/**
- * What the camera captured, and what the system made of it.
- *
- * The photograph is shown even when the image was refused - the health worker
- * needs to see the frame they took in order to take a better one, and the
- * ophthalmologist reviewing the case needs to see what was rejected on their
- * behalf.
- */
-export function EyePanel({ eye }: { eye: EyeResult }) {
-  const enhanced = eye.quality.enhancement_applied;
-
+/** What this one eye came to: a grade, a retake, or a specialist's read. */
+function EyeStatus({ eye }: { eye: EyeResult }) {
+  if (eye.recapture_required) {
+    return <span className="eye-status" data-kind="retake">Retake needed</span>;
+  }
+  if (eye.manual_review_required) {
+    return <span className="eye-status" data-kind="manual">Needs specialist grading</span>;
+  }
+  if (eye.grade === null) return null;
   return (
-    <section className="eye">
+    <span className="eye-status" style={{ ["--reading" as string]: colourFor(eye.grade) }}>
+      Grade {eye.grade} · {eye.grade_label}
+    </span>
+  );
+}
+
+/** What the camera captured, and what the system made of it. */
+export function EyePanel({ eye, index = 0 }: { eye: EyeResult; index?: number }) {
+  return (
+    <section className="eye card rise" style={{ ["--i" as string]: index + 1 }}>
       <header className="eye-head">
         <h3 className="eye-name">{eye.eye} eye</h3>
-        {enhanced && <p className="eye-enhanced readout">enhanced · CLAHE</p>}
+        <EyeStatus eye={eye} />
       </header>
 
-      {eye.image_url && (
-        <div className="eye-figures" data-single={!eye.gradcam_url}>
-          <figure>
-            <img src={assetUrl(eye.image_url)!} alt={`${eye.eye} fundus photograph`} />
-            {/* The pipeline stores the enhanced frame when enhancement ran, so
-                captioning this "as captured" would be false on exactly the
-                cases where the difference matters most. */}
-            <figcaption>
-              {enhanced ? "After enhancement" : "As captured"}
-            </figcaption>
-          </figure>
-          {eye.gradcam_url && (
-            <figure>
-              <img src={assetUrl(eye.gradcam_url)!} alt={`${eye.eye} attention map`} />
-              <figcaption>
-                Regions that influenced the grade. Not proof that a lesion is there.
-              </figcaption>
-            </figure>
-          )}
-          <EvidenceOverlay eye={eye} />
+      <EyeViewer eye={eye} />
+
+      <div className="eye-readings">
+        <div>
+          <h4 className="eye-sub">Photograph quality</h4>
+          <QualityGauges quality={eye.quality} />
         </div>
-      )}
-
-      {enhanced && (
-        <p className="eye-note">
-          Enhancement is shown to the person taking the photograph. The grade and
-          the attention map are read from the original capture, which is what the
-          network was trained on.
-        </p>
-      )}
-
-      <QualityGauges quality={eye.quality} />
-      <LesionEvidence lesions={eye.lesions} />
+        <LesionEvidence lesions={eye.lesions} />
+      </div>
     </section>
   );
 }

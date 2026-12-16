@@ -21,10 +21,11 @@ const LABELS: Record<LesionType, string> = {
  */
 export function LesionEvidence({ lesions }: { lesions: Lesion[] }) {
   if (!lesions.length) return null;
+  const most = Math.max(1, ...lesions.map((l) => l.count));
 
   return (
     <div className="lesions">
-      <h3 className="lesions-title">Lesion evidence</h3>
+      <h4 className="eye-sub">Lesions found</h4>
       <table>
         <tbody>
           {lesions.map((l) => (
@@ -34,14 +35,17 @@ export function LesionEvidence({ lesions }: { lesions: Lesion[] }) {
                 {LABELS[l.type]}
               </td>
               <td className="readout lesions-count">{l.count}</td>
+              <td className="lesions-bar" aria-hidden="true">
+                <span style={{ width: `${(100 * l.count) / most}%`, background: LESION_COLOURS[l.type] }} />
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="lesions-caveat">
-        Detector output: connected regions the model marked, not a clinically
-        authoritative lesion count. Neovascularization is not detected - no
-        public pixel-level annotations exist to train it.
+        Regions the detector marked, not a clinically authoritative count.
+        Neovascularization isn't detected: no public pixel-level annotations
+        exist to train it.
       </p>
     </div>
   );
