@@ -1,6 +1,19 @@
-.provenance { font-size: var(--t-xs); color: var(--faint); }
-.provenance[data-stub="true"] {
-  color: var(--urgent);
-  letter-spacing: 0.08em;
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  font-size: var(--t-xs);
+  color: var(--faint);
+}
+.provenance-key {
+  font-family: var(--sans);
   font-weight: 600;
+  color: var(--muted);
+}
+.provenance-key:not(:first-child) { margin-left: 10px; }
+.provenance[data-stub="true"] {
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--urgent);
 }

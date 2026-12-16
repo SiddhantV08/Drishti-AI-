@@ -62,7 +62,7 @@ export function CaseView({
   return (
     <div className="case">
       <div className="case-bar">
-        <button className="link" onClick={onBack}>Back to queue</button>
+        <button className="link case-back" onClick={onBack}>← Back to the queue</button>
         <ProvenanceBar
           modelVersion={eye?.model_version}
           thresholdVersion={eye?.threshold_version}
@@ -71,11 +71,11 @@ export function CaseView({
 
       <PatientResultView result={result} />
 
-      <section className="review">
+      <section className="review card rise">
         <h2 className="review-title">Specialist review</h2>
         <p className="review-note">
-          The AI result is a screening recommendation. Your decision is the clinical
-          one and is recorded against this screening.
+          The AI's result is a screening recommendation. Your decision is the clinical
+          one, and it's recorded against this screening.
         </p>
 
         <div className="review-fields">
@@ -104,7 +104,7 @@ export function CaseView({
         </div>
 
         {done && (
-          <p className="review-recorded readout">
+          <p className="review-recorded">
             Recorded: {ACTIONS.find((a) => a.action === done)?.label.toLowerCase()}
             {done === "override" && ` to grade ${overrideGrade}`}.
           </p>

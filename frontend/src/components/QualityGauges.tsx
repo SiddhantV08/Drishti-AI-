@@ -44,7 +44,7 @@ export function QualityGauges({ quality }: { quality: QualityReport }) {
         );
       })}
       <p className="gauges-key">
-        The mark on each track is the gate. Hatching shows how far a reading
+        The tick on each bar is the pass mark; hatching shows how far a reading
         falls short of it.
       </p>
     </div>

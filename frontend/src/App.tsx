@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CaseView } from "./components/CaseView";
 import { DemoBanner } from "./components/DemoSamples";
+import { Masthead } from "./components/Masthead";
 import { PatientResultView } from "./components/PatientResultView";
 import { ProvenanceBar } from "./components/ProvenanceBar";
 import { ReviewQueue } from "./components/ReviewQueue";
@@ -28,15 +29,20 @@ export default function App() {
 
   const resultEye = form.result?.left ?? form.result?.right;
 
+  // A finished screening lands below the form; bring it into view rather than
+  // leave the health worker wondering whether anything happened.
+  const resultId = form.result?.screening_id;
+  useEffect(() => {
+    if (!resultId) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("result")?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  }, [resultId]);
+
   return (
     <div className="shell">
-      <header className="masthead">
-        <h1>Diabetic retinopathy screening</h1>
-        <p className="masthead-flow readout">capture · check · analyse · explain · refer</p>
-      </header>
-      <DemoBanner />
-
-      <nav className="tabs" role="tablist">
+      <div className="topbar">
+        <Masthead />
+        <nav className="tabs" role="tablist">
         {TABS.map(([key, label]) => (
           <button
             key={key}
@@ -47,7 +53,9 @@ export default function App() {
             {label}
           </button>
         ))}
-      </nav>
+        </nav>
+      </div>
+      <DemoBanner />
 
       <main className="main">
         {tab === "screen" && (

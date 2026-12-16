@@ -21,8 +21,18 @@ export function ProvenanceBar({
 
   return (
     <p className="provenance readout" data-stub={stub}>
-      {stub ? "STUB PREDICTOR - not a real result" : modelVersion}
-      {!stub && thresholdVersion && <span> · {thresholdVersion}</span>}
+      {stub ? (
+        "Stub predictor: not a real result"
+      ) : (
+        <>
+          <span className="provenance-key">Model</span> {modelVersion}
+          {thresholdVersion && (
+            <>
+              <span className="provenance-key">Cut-offs</span> {thresholdVersion}
+            </>
+          )}
+        </>
+      )}
     </p>
   );
 }

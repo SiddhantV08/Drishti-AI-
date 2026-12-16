@@ -1,4 +1,6 @@
 .recapture {
+  animation: rise var(--settle) var(--ease) both;
+  animation-delay: 300ms;
   border: 1px solid var(--disc);
   border-left-width: 3px;
   border-radius: var(--radius);
@@ -11,12 +13,12 @@
 
 .recapture-eye {
   font-size: var(--t-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--disc);
 }
+.recapture-eye::first-letter { text-transform: uppercase; }
 
-.recapture-title { font-size: var(--t-lg); color: var(--disc); }
+.recapture-title { font-size: var(--t-xl); color: var(--disc); }
 .recapture[data-prominent="true"] .recapture-title { font-size: var(--t-2xl); }
 
 .recapture-action {

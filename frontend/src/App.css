@@ -1,39 +1,60 @@
 @import "./styles/base.css";
 
-.shell { max-width: 1320px; margin: 0 auto; padding: calc(var(--step) * 4); }
-
-.masthead {
-  display: flex;
-  align-items: baseline;
-  gap: calc(var(--step) * 2);
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--vessel);
-  padding-bottom: calc(var(--step) * 2);
+.shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: calc(var(--step) * 3.5) calc(var(--step) * 4) calc(var(--step) * 8);
 }
-.masthead h1 { font-size: var(--t-lg); }
-.masthead-flow { color: var(--faint); font-size: var(--t-sm); }
 
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--step) * 3);
+  flex-wrap: wrap;
+  padding-bottom: calc(var(--step) * 3);
+  margin-bottom: calc(var(--step) * 4);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The three views as one quiet switch; the current one sits on a raised chip. */
 .tabs {
   display: flex;
-  gap: calc(var(--step) * 3);
-  margin: calc(var(--step) * 2) 0 calc(var(--step) * 4);
-  border-bottom: 1px solid var(--vessel);
+  gap: 2px;
+  padding: 4px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 .tabs button {
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-radius: 999px;
   color: var(--muted);
   font-size: var(--t-sm);
-  padding: 0 0 calc(var(--step) * 1.5);
-  margin-bottom: -1px;
+  font-weight: 500;
+  padding: 7px 16px;
+  transition: color var(--quick), background var(--quick), box-shadow var(--quick);
 }
-.tabs button[aria-selected="true"] { color: var(--sclera); border-bottom-color: var(--retina); }
-.tabs button:hover:not([aria-selected="true"]) { color: var(--sclera); }
+.tabs button:hover:not([aria-selected="true"]) { color: var(--ink); }
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 0 0 1px var(--line);
+}
 
 .main { display: flex; flex-direction: column; gap: calc(var(--step) * 3); }
 
 @media (max-width: 760px) {
-  .shell { padding: calc(var(--step) * 2); }
-  .tabs { gap: calc(var(--step) * 2); }
+  .shell { padding: calc(var(--step) * 2) calc(var(--step) * 2) calc(var(--step) * 6); }
+  .tabs { width: 100%; justify-content: space-between; }
+  .tabs button { padding: 7px 10px; }
 }
+
+/* View changes: the header holds still while the page beneath cross-fades and
+ * settles upward a few pixels. */
+.topbar { view-transition-name: topbar; }
+::view-transition-old(root) { animation: vt-out 180ms ease-in both; }
+::view-transition-new(root) { animation: vt-in 320ms var(--ease) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }

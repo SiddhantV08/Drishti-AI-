@@ -1,40 +1,55 @@
-.eye { display: flex; flex-direction: column; gap: calc(var(--step) * 2); }
+.eye {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--step) * 2);
+  padding: calc(var(--step) * 2.5);
+}
 
-.eye-head { display: flex; align-items: baseline; gap: var(--step); }
+.eye-head { display: flex; align-items: center; justify-content: space-between; gap: var(--step); flex-wrap: wrap; }
 /* Sentence case, not title case: 'Left eye', never 'Left Eye'. */
-.eye-name { font-size: var(--t-md); }
+.eye-name { font-size: var(--t-lg); }
 .eye-name::first-letter { text-transform: uppercase; }
-.eye-enhanced {
+
+.eye-status {
+  --reading: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
   font-size: var(--t-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--clear);
+  font-weight: 500;
+  color: var(--reading);
+  background: color-mix(in srgb, var(--reading) 11%, transparent);
 }
-
-.eye-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--step); }
-.eye-figures[data-single="true"] { grid-template-columns: 1fr; max-width: 50%; }
-
-.eye-figures img {
-  width: 100%;
-  display: block;
-  border-radius: var(--radius);
-  background: #000;
+.eye-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
-.eye-figures figcaption {
+.eye-status[data-kind="retake"],
+.eye-status[data-kind="manual"] { --reading: var(--disc); }
+
+.eye-readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--step) * 3);
+  padding-top: calc(var(--step) * 2);
+  border-top: 1px solid var(--line);
+}
+.eye-readings > :only-child { grid-column: 1 / -1; }
+
+.eye-sub {
+  font-family: var(--sans);
   font-size: var(--t-xs);
-  color: var(--faint);
-  margin-top: 6px;
-  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 10px;
 }
 
-@media (max-width: 900px) {
-  .eye-figures[data-single="true"] { max-width: 100%; }
-}
-
-.eye-note {
-  font-size: var(--t-xs);
-  color: var(--faint);
-  max-width: var(--measure);
-  border-left: 2px solid var(--vessel);
-  padding-left: var(--step);
+@media (max-width: 620px) {
+  .eye-readings { grid-template-columns: 1fr; }
 }

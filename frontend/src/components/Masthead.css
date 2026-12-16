@@ -1,0 +1,36 @@
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--step) * 1.75);
+}
+
+.masthead-name h1 {
+  font-size: var(--t-xl);
+  font-weight: 600;
+  line-height: 1;
+}
+.masthead-name h1 span {
+  font-family: var(--sans);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--retina);
+  vertical-align: 0.45em;
+  margin-left: 2px;
+}
+.masthead-name p { font-size: var(--t-sm); color: var(--muted); margin-top: 4px; }
+
+.mark { flex: none; filter: drop-shadow(0 4px 10px rgb(120 40 10 / 22%)); }
+
+.mark-v {
+  stroke-dasharray: 1;
+  animation: mark-draw 1.4s var(--ease) both;
+}
+@keyframes mark-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.mark-disc { transform-origin: 300px 166px; transform-box: view-box; }
+.mark[data-busy="true"] .mark-disc { animation: mark-pulse 1.3s ease-in-out infinite; }
+@keyframes mark-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: .7; }
+}
