@@ -21,7 +21,7 @@ export function RecaptureNotice({ eye, prominent }: { eye: EyeResult; prominent?
 
   return (
     <div className="recapture" data-prominent={prominent}>
-      <p className="recapture-eye readout">{eye.eye} eye</p>
+      <p className="recapture-eye">{eye.eye} eye</p>
       <h2 className="recapture-title">{advice.title}</h2>
       <p className="recapture-action">{advice.action}</p>
 

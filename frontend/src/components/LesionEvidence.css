@@ -1,15 +1,25 @@
-.lesions { display: flex; flex-direction: column; gap: var(--step); }
-.lesions-title { font-size: var(--t-sm); color: var(--muted); font-weight: 500; }
+.lesions { display: flex; flex-direction: column; }
 .lesions table { width: 100%; border-collapse: collapse; }
-.lesions td { padding: 6px 0; border-bottom: 1px solid var(--vessel); font-size: var(--t-sm); }
-.lesions-type { text-transform: capitalize; }
-.lesions-count { text-align: right; }
-.lesions-caveat { font-size: var(--t-xs); color: var(--faint); }
+.lesions td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: var(--t-sm); }
+.lesions tr:last-child td { border-bottom: none; }
+.lesions-count { text-align: right; padding-right: 10px !important; width: 3.5em; }
+.lesions-bar { width: 32%; }
+.lesions-bar span {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  opacity: .8;
+  transform-origin: left;
+  animation: grow 900ms var(--ease) both;
+  animation-delay: 250ms;
+}
+@keyframes grow { from { transform: scaleX(0); } }
+.lesions-caveat { font-size: var(--t-xs); color: var(--faint); margin-top: 8px; line-height: 1.45; }
 .lesions-swatch {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
   margin-right: var(--step);
-  vertical-align: middle;
+  vertical-align: 1px;
 }

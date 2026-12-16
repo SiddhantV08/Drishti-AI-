@@ -1,39 +1,48 @@
 /* Design tokens.
  *
- * The palette is taken from fundus anatomy rather than a brand deck: the near
- * black of the vitreous surround every retinal photograph sits on, the
- * orange-red of the retina itself, the cream-yellow of the optic disc.
+ * The palette comes from fundus anatomy: the orange-red of the retina, the
+ * cream-yellow of the optic disc, the deep red of its vessels. Around them sits
+ * warm paper, the same ground as the project's README, so the app and its
+ * write-up read as one piece of work.
  *
- * The interface is dark because that is how retinal images are actually read -
- * a lit disc against a dark surround, the way an ophthalmologist views them -
- * not as a style choice.
+ * Retinal photographs themselves are always shown on a dark "lightbox", in both
+ * themes, because that is how retinal images are read: a lit disc against a
+ * dark surround. Only the page around them changes with the theme.
+ *
+ * Accent colours differ between themes on purpose. A disc-yellow that is
+ * legible on near-black is unreadable on cream, so each theme carries its own
+ * value tuned for contrast against its own ground.
  */
 
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap");
 
 :root {
-  --vitreous: #0b0e14;      /* page ground */
-  --panel: #141a23;         /* raised surface */
-  --sunk: #0e131b;          /* recessed: gauge tracks, inputs */
-  --vessel: #1f2937;        /* borders, dividers */
-  --sclera: #f2efe9;        /* primary text */
-  --muted: #8b97a8;         /* secondary text */
-  --faint: #5b6675;         /* tertiary: axis labels, disabled */
+  --ground: #f4efe6;        /* page: warm paper */
+  --surface: #fbf8f2;       /* raised cards */
+  --sunk: #ede6da;          /* recessed: gauge tracks, inputs */
+  --line: #ddd3c4;          /* borders, dividers */
+  --ink: #25201b;           /* primary text */
+  --muted: #6f665c;         /* secondary text */
+  --faint: #8a8075;         /* tertiary: captions, axis labels */
 
-  --retina: #c9552e;        /* referable */
-  --urgent: #e0603a;        /* grade 4, gate failure */
-  --disc: #e8c77a;          /* borderline, recapture */
-  --clear: #4fa88b;         /* non-referable, pass */
+  --retina: #b5441f;        /* referable */
+  --urgent: #c23a1c;        /* grade 4, gate failure */
+  --disc: #9a6410;          /* borderline, recapture */
+  --clear: #2f7d63;         /* non-referable, pass */
 
-  /* IBM Plex: built for technical and instrument contexts, and its Devanagari
-   * companion covers the regional-language support on the roadmap. */
+  --lightbox: #000;         /* behind every retinal photograph: the photo's own black */
+  --shadow: 0 1px 2px rgb(60 40 20 / 6%), 0 8px 24px -12px rgb(60 40 20 / 18%);
+
+  /* A serif for headings and the verdict gives the page a printed, human
+   * voice; IBM Plex Sans carries the interface; Plex Mono is kept for
+   * measured values only. */
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* One modular scale, ratio 1.25, rather than sizes chosen per component.
-   * Anything not on this scale is a mistake, not a decision. */
-  --t-xs: 11px;
-  --t-sm: 13px;
+  /* One modular scale, ratio 1.25, rather than sizes chosen per component. */
+  --t-xs: 12px;
+  --t-sm: 13.5px;
   --t-base: 15px;
   --t-md: 17px;
   --t-lg: 21px;
@@ -42,15 +51,42 @@
   --t-3xl: 42px;
 
   --step: 8px;
-  --radius: 4px;
-  --measure: 62ch;          /* line length ceiling for prose */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --measure: 64ch;          /* line length ceiling for prose */
 
-  color-scheme: dark;
+  /* Motion: short, eased, and never in the way. */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --quick: 160ms;
+  --settle: 520ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1319;
+    --surface: #161c24;
+    --sunk: #11161d;
+    --line: #262e39;
+    --ink: #f2efe9;
+    --muted: #a3acb8;
+    --faint: #75808e;
+
+    --retina: #e0693f;
+    --urgent: #ef6a45;
+    --disc: #e8c77a;
+    --clear: #5bb898;
+
+    --lightbox: #000;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 30px -14px rgb(0 0 0 / 60%);
+
+    color-scheme: dark;
+  }
 }
 
 /* Every measured value is an instrument reading, so it is set in mono and
- * tabular-aligned. Nothing that is not a measurement uses this face - that is
- * the rule the whole interface's legibility rests on. */
+ * tabular-aligned. Nothing that is not a measurement uses this face. */
 .readout {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;

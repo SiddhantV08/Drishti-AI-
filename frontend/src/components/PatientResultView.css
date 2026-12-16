@@ -1,50 +1,71 @@
-.result {
+.result { display: flex; flex-direction: column; gap: calc(var(--step) * 2.5); scroll-margin-top: 24px; }
+
+.result-head h2 { font-size: var(--t-xl); }
+.result-head h2 .readout { font-size: 0.85em; color: var(--muted); }
+.result-kicker {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--retina);
+  margin-bottom: 2px;
+}
+
+.result-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: calc(var(--step) * 4);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: calc(var(--step) * 3);
   align-items: start;
 }
 
-.result-evidence {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--step) * 4);
-  min-width: 0;
-}
+.result-evidence { display: flex; flex-direction: column; gap: calc(var(--step) * 3); min-width: 0; }
 
 .result-decision {
   position: sticky;
   top: calc(var(--step) * 3);
   display: flex;
   flex-direction: column;
-  gap: calc(var(--step) * 3);
+  gap: calc(var(--step) * 2.5);
   min-width: 0;
+  padding: calc(var(--step) * 3.5);
 }
 
 .result-report {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: var(--t-sm);
-  color: var(--sclera);
+  font-weight: 500;
+  color: var(--ink);
   text-decoration: none;
-  border: 1px solid var(--vessel);
-  border-radius: var(--radius);
-  padding: var(--step) calc(var(--step) * 2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 18px;
+  transition: border-color var(--quick), transform var(--quick) var(--ease);
 }
-
-.result-report:hover,
-.result-report:focus-visible {
-  border-color: var(--muted);
-}
+.result-report::after { content: "↓"; color: var(--retina); transition: transform var(--quick) var(--ease); }
+.result-report:hover { border-color: var(--muted); }
+.result-report:hover::after { transform: translateY(2px); }
 
 .result-disclaimer {
   font-size: var(--t-xs);
   color: var(--faint);
-  border-top: 1px solid var(--vessel);
+  border-top: 1px solid var(--line);
   padding-top: calc(var(--step) * 1.5);
   max-width: var(--measure);
+  line-height: 1.45;
+}
+
+/* Below the fold, each eye card settles in as it scrolls into view, once. */
+@supports (animation-timeline: view()) {
+  .result-evidence > .eye:not(:first-child) {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
 }
 
 @media (max-width: 1000px) {
-  .result { grid-template-columns: 1fr; }
+  .result-body { grid-template-columns: 1fr; }
   .result-decision { position: static; order: -1; }
 }

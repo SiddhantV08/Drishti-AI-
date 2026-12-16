@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 /**
  * Where the interface is, kept in the URL hash.
@@ -43,7 +44,23 @@ export function useRoute(): [Route, (next: Route) => void] {
     route,
     (next: Route) => {
       window.location.hash = formatHash(next);
-      setRoute(next);
+      softly(() => setRoute(next));
     },
   ];
+}
+
+/**
+ * Change views with a short cross-fade (the browser's View Transitions API)
+ * instead of a hard cut, so the reader keeps their place. Where the browser
+ * lacks the API, or the reader has asked for less motion, the change is
+ * simply immediate.
+ */
+function softly(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!doc.startViewTransition || still) {
+    update();
+    return;
+  }
+  doc.startViewTransition(() => flushSync(update));
 }

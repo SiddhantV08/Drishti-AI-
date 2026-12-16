@@ -1,20 +1,49 @@
-.demo-samples {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.demo-samples-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .demo-banner {
-  padding: 8px 16px;
-  border: 1px solid var(--disc);
-  border-radius: 6px;
-  margin-bottom: 16px;
-  color: var(--disc);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 16px;
+  margin: calc(var(--step) * -1.5) 0 calc(var(--step) * 3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--disc) 10%, transparent);
+  color: var(--ink);
   font-size: var(--t-sm);
 }
+.demo-banner strong { color: var(--disc); font-weight: 600; white-space: nowrap; }
+
+.samples { display: grid; gap: calc(var(--step) * 1.25); }
+.samples-title { font-size: var(--t-sm); color: var(--muted); }
+.samples-title span { color: var(--ink); font-weight: 500; }
+.samples-row { display: flex; flex-wrap: wrap; gap: var(--step); }
+
+.sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  transition: border-color var(--quick), transform var(--quick) var(--ease), box-shadow var(--quick);
+}
+.sample:hover:not(:disabled) { border-color: var(--faint); transform: translateY(-1px); }
+.sample[data-chosen="true"] {
+  border-color: var(--retina);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--retina) 15%, transparent);
+}
+
+/* The two eyes as overlapping round thumbnails, like a pair of fundus prints. */
+.sample-eyes { display: inline-flex; }
+.sample-eyes img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--lightbox);
+  border: 2px solid var(--surface);
+}
+.sample-eyes img + img { margin-left: -10px; }
+
+.samples-credit { font-size: var(--t-xs); color: var(--faint); max-width: var(--measure); }
