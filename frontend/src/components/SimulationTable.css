@@ -3,8 +3,8 @@
   line-height: 1.5;
   max-width: 72ch;
   padding: 14px 18px;
-  border-left: 3px solid var(--retina);
-  background: color-mix(in srgb, var(--retina) 6%, transparent);
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 .sim-takeaway strong { font-family: var(--serif); font-weight: 600; }

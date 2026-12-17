@@ -1,3 +1,4 @@
+import { useId } from "react";
 import "./Masthead.css";
 
 /* The same drawn retina as the README banner: vessels leave the optic disc and
@@ -18,6 +19,9 @@ const ARTERIES = [
 /** The project's mark. Its vessels draw in once on load; while `busy` the
  *  optic disc pulses, which is the app's "reading the photograph" signal. */
 export function RetinaMark({ size = 44, busy = false }: { size?: number; busy?: boolean }) {
+  // Each copy of the mark needs its own gradient and clip ids, or every copy
+  // on the page would paint with the first one's.
+  const id = useId().replace(/:/g, "");
   return (
     <svg
       className="mark"
@@ -28,17 +32,17 @@ export function RetinaMark({ size = 44, busy = false }: { size?: number; busy?: 
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id="mark-fundus" cx="62%" cy="44%" r="68%">
+        <radialGradient id={`${id}-fundus`} cx="62%" cy="44%" r="68%">
           <stop offset="0" stopColor="#e2793f" />
           <stop offset=".55" stopColor="#c9552e" />
           <stop offset="1" stopColor="#5c1d0d" />
         </radialGradient>
-        <clipPath id="mark-round">
+        <clipPath id={`${id}-round`}>
           <circle cx="230" cy="180" r="134" />
         </clipPath>
       </defs>
-      <circle cx="230" cy="180" r="134" fill="url(#mark-fundus)" />
-      <g clipPath="url(#mark-round)" fill="none" strokeLinecap="round">
+      <circle cx="230" cy="180" r="134" fill={`url(#${id}-fundus)`} />
+      <g clipPath={`url(#${id}-round)`} fill="none" strokeLinecap="round">
         {VEINS.map((d, i) => (
           <path key={d} d={d} pathLength={1} className="mark-v" stroke="#6b1d10" strokeWidth={9}
             style={{ animationDelay: `${0.1 + i * 0.12}s` }} />
@@ -56,14 +60,14 @@ export function RetinaMark({ size = 44, busy = false }: { size?: number; busy?: 
 
 export function Masthead() {
   return (
-    <header className="masthead">
-      <RetinaMark />
+    <div className="masthead">
+      <RetinaMark size={60} />
       <div className="masthead-name">
         <h1>
           Drishti <span>AI</span>
         </h1>
         <p>Diabetic retinopathy screening for rural clinics</p>
       </div>
-    </header>
+    </div>
   );
 }

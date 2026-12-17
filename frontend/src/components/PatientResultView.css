@@ -1,4 +1,4 @@
-.result { display: flex; flex-direction: column; gap: calc(var(--step) * 2.5); scroll-margin-top: 24px; }
+.result { display: flex; flex-direction: column; gap: calc(var(--step) * 2.5); scroll-margin-top: 88px; }
 
 .result-head h2 { font-size: var(--t-xl); }
 .result-head h2 .readout { font-size: 0.85em; color: var(--muted); }
@@ -6,7 +6,7 @@
   font-size: var(--t-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--retina);
+  color: var(--accent);
   margin-bottom: 2px;
 }
 
@@ -21,7 +21,7 @@
 
 .result-decision {
   position: sticky;
-  top: calc(var(--step) * 3);
+  top: 80px;
   display: flex;
   flex-direction: column;
   gap: calc(var(--step) * 2.5);
@@ -39,11 +39,11 @@
   color: var(--ink);
   text-decoration: none;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   padding: 8px 18px;
   transition: border-color var(--quick), transform var(--quick) var(--ease);
 }
-.result-report::after { content: "↓"; color: var(--retina); transition: transform var(--quick) var(--ease); }
+.result-report::after { content: "↓"; color: var(--accent); transition: transform var(--quick) var(--ease); }
 .result-report:hover { border-color: var(--muted); }
 .result-report:hover::after { transform: translateY(2px); }
 

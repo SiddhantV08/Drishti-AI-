@@ -23,9 +23,9 @@
 .queue tbody tr:last-child td { border-bottom: none; }
 
 .queue-row { cursor: pointer; transition: background var(--quick); }
-.queue-row:hover { background: color-mix(in srgb, var(--retina) 5%, transparent); }
+.queue-row:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .queue-row td:first-child { padding-left: 10px; border-radius: 8px 0 0 8px; }
-.queue-row:hover .queue-action .link { text-decoration-color: var(--retina); }
+.queue-row:hover .queue-action .link { text-decoration-color: var(--accent); }
 
 .queue-grade { font-weight: 500; white-space: nowrap; }
 .queue-grade-n { font-family: var(--serif); font-size: var(--t-md); font-weight: 600; margin-right: 4px; }
@@ -33,3 +33,54 @@
 .queue-action { text-align: right; }
 
 .queue-empty { color: var(--muted); font-size: var(--t-sm); }
+
+/* --- Worklist filters: one per kind of case, each with a live count --------- */
+.filters { display: flex; flex-direction: column; gap: 4px; }
+.filters button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 10px 9px 12px;
+  position: relative;
+  transition: background var(--quick), border-color var(--quick);
+}
+.filters button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 260ms var(--ease);
+}
+.filters button:hover { background: var(--ground); }
+.filters button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+.filters button[aria-selected="true"]::before { transform: scaleY(1); }
+.filters strong { display: block; font-size: var(--t-sm); font-weight: 600; }
+.filters small { display: block; font-size: var(--t-xs); color: var(--muted); }
+.filter-count {
+  min-width: 30px;
+  text-align: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sunk);
+  font-size: var(--t-xs);
+  font-weight: 500;
+}
+.filters [data-tone="urgent"] .filter-count { background: color-mix(in srgb, var(--urgent) 12%, transparent); color: var(--urgent); }
+.filters [data-tone="review"] .filter-count { background: color-mix(in srgb, var(--retina) 12%, transparent); color: var(--retina); }
+.filters [data-tone="recapture"] .filter-count { background: color-mix(in srgb, var(--disc) 14%, transparent); color: var(--disc); }
+
+.rail-note p { font-size: var(--t-sm); color: var(--muted); }
+
+/* Switching filter: the list cross-fades in rather than snapping. */
+.queue-swap { animation: rise 360ms var(--ease) both; }

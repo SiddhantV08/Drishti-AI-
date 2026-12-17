@@ -21,7 +21,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 14px 6px 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--surface);
   font-size: var(--t-sm);
@@ -30,8 +30,8 @@
 }
 .sample:hover:not(:disabled) { border-color: var(--faint); transform: translateY(-1px); }
 .sample[data-chosen="true"] {
-  border-color: var(--retina);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--retina) 15%, transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
 /* The two eyes as overlapping round thumbnails, like a pair of fundus prints. */

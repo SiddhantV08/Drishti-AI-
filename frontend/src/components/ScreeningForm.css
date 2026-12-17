@@ -1,12 +1,45 @@
 .screening {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--step) * 3.5);
-  padding: calc(var(--step) * 4);
+  gap: calc(var(--step) * 4);
+  padding: calc(var(--step) * 5) calc(var(--step) * 5.5);
 }
 
-.screening-intro h2 { font-size: var(--t-xl); }
-.screening-intro p { color: var(--muted); max-width: var(--measure); margin-top: 6px; }
+.screening-intro h2 { font-size: var(--t-2xl); }
+.screening-intro p { color: var(--muted); max-width: var(--measure); margin-top: 10px; font-size: var(--t-md); }
+
+/* Numbered steps, each opened by a hairline, the number in a ring. */
+.step {
+  margin: 0;
+  padding: calc(var(--step) * 4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+  animation: rise var(--settle) var(--ease) both;
+  animation-delay: calc(var(--i) * 80ms + 120ms);
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  float: left;
+  width: 100%;
+}
+.step-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.step-title { font-family: var(--serif); font-size: var(--t-lg); font-weight: 600; }
+.step-note { clear: both; padding-top: 6px; margin-left: 42px; color: var(--muted); font-size: var(--t-sm); }
+.step-body { clear: both; padding-top: calc(var(--step) * 2.5); }
 
 .screening-eyes { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--step) * 2.5); }
 
@@ -24,7 +57,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   border-radius: var(--radius);
   border: 1.5px dashed var(--line);
   background: var(--sunk);
@@ -34,11 +67,11 @@
 }
 .eyedrop-zone:hover { border-color: var(--faint); }
 .eyedrop-zone[data-over="true"] {
-  border-color: var(--retina);
-  background: color-mix(in srgb, var(--retina) 8%, var(--sunk));
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--sunk));
   transform: scale(1.01);
 }
-.eyedrop-zone:focus-within { outline: 2px solid var(--retina); outline-offset: 2px; }
+.eyedrop-zone:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .eyedrop-zone[data-loaded="true"] { border: none; background: var(--lightbox); }
 
 .eyedrop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -102,6 +135,7 @@
 
 @media (max-width: 760px) {
   .screening { padding: calc(var(--step) * 2.5); }
+  .step-note { margin-left: 0; }
   .screening-eyes, .screening-patient { grid-template-columns: 1fr; }
 }
 

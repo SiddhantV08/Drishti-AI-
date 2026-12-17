@@ -55,7 +55,7 @@ export function CaseView({
   }
 
   if (error && !result) return <p className="case-error">{error}</p>;
-  if (!result) return <p className="case-loading">Loading the case…</p>;
+  if (!result) return <p className="case-loading" data-working>Loading the case…</p>;
 
   const eye = result.left ?? result.right;
 

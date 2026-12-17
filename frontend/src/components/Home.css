@@ -1,0 +1,211 @@
+.home { display: flex; flex-direction: column; gap: calc(var(--step) * 10); }
+
+/* --- Hero: the promise on the left, a living retina on the right ----------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: calc(var(--step) * 6);
+  align-items: center;
+  padding-top: calc(var(--step) * 2);
+}
+.eyebrow {
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.hero h2 {
+  font-size: clamp(34px, 4.2vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-top: calc(var(--step) * 2);
+  max-width: 16ch;
+}
+.hero-lede {
+  font-size: var(--t-md);
+  color: var(--muted);
+  max-width: 54ch;
+  margin-top: calc(var(--step) * 2.5);
+}
+.hero-actions { display: flex; gap: calc(var(--step) * 1.5); flex-wrap: wrap; margin-top: calc(var(--step) * 4); }
+.hero-actions .primary { display: inline-flex; align-items: center; gap: 10px; }
+.hero-actions .primary .icon { transition: transform var(--quick) var(--ease); }
+.hero-actions .primary:hover .icon { transform: translateX(3px); }
+.hero-actions .secondary { padding: calc(var(--step) * 1.6) calc(var(--step) * 3); font-size: var(--t-base); }
+
+.hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+}
+.hero-art .mark { position: relative; filter: drop-shadow(0 24px 40px rgb(120 40 10 / 28%)); }
+.hero-art .mark-disc { animation: disc-breathe 5s ease-in-out infinite; }
+@keyframes disc-breathe { 50% { transform: scale(1.12); } }
+
+/* A soft warm glow behind the eye, and a fine dashed orbit that turns slowly,
+ * like the reticle of a fundus camera finding its target. */
+.hero-halo {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(226 121 63 / 18%), transparent 65%);
+}
+.hero-ring {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 30%, transparent);
+  animation: ring-turn 60s linear infinite;
+}
+@keyframes ring-turn { to { transform: rotate(360deg); } }
+
+/* Three findings settle in one after another, as a screening would report them. */
+.hero-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--ink);
+  animation: chip-in 700ms var(--ease) both;
+  animation-delay: calc(900ms + var(--i) * 450ms);
+}
+.hero-chip .icon { color: var(--clear); }
+.hero-chip:nth-of-type(1) { top: 14%; left: 0; }
+.hero-chip:nth-of-type(2) { top: 46%; right: -2%; }
+.hero-chip:nth-of-type(2) .icon { color: var(--disc); }
+.hero-chip:nth-of-type(3) { bottom: 10%; left: 6%; }
+.hero-chip:nth-of-type(3) .icon { color: var(--accent); }
+@keyframes chip-in { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+
+/* --- Sections ---------------------------------------------------------------*/
+.section-head { margin-bottom: calc(var(--step) * 3.5); }
+.section-head h3 { font-size: var(--t-xl); }
+.section-head p { color: var(--muted); margin-top: 6px; }
+
+/* --- Role cards ------------------------------------------------------------ */
+.roles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--step) * 3); }
+.role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  padding: calc(var(--step) * 3.5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms;
+}
+.role-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 2px 4px rgb(20 32 48 / 6%), 0 18px 40px -18px rgb(20 32 48 / 30%);
+}
+.role-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--accent);
+  margin-bottom: calc(var(--step) * 1.5);
+  transition: background 260ms, color 260ms;
+}
+.role-card:hover .role-icon { background: var(--accent); color: #fff; }
+.role-title { font-family: var(--serif); font-size: var(--t-lg); font-weight: 600; }
+.role-who { font-size: var(--t-sm); color: var(--faint); }
+.role-summary { color: var(--muted); margin-top: calc(var(--step) * 1); }
+.role-tasks { display: flex; flex-direction: column; gap: 8px; margin: calc(var(--step) * 2) 0 calc(var(--step) * 3); font-size: var(--t-sm); }
+.role-tasks span { display: inline-flex; align-items: center; gap: 8px; }
+.role-tasks .icon { color: var(--clear); flex: none; }
+.role-go {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.role-go .icon { transition: transform var(--quick) var(--ease); }
+.role-card:hover .role-go .icon { transform: translateX(4px); }
+
+/* --- How it works: four steps joined by a line that draws as it scrolls in --- */
+.how-steps {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--step) * 3);
+}
+.how-steps::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: 22px;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+  transform-origin: left;
+}
+.how-steps li { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.how-n {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: calc(var(--step) * 1.5);
+}
+.how-steps strong { font-family: var(--serif); font-size: var(--t-lg); }
+.how-steps p { color: var(--muted); font-size: var(--t-sm); max-width: 30ch; }
+
+@supports (animation-timeline: view()) {
+  .how-steps::before {
+    animation: draw-line linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+  .how-steps li {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry calc(10% + var(--i) * 8%) cover 40%;
+  }
+}
+@keyframes draw-line { from { transform: scaleX(0); } }
+
+.home-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  border-top: 1px solid var(--line);
+  padding-top: calc(var(--step) * 3);
+}
+.home-foot .icon { color: var(--clear); flex: none; }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-art { min-height: 360px; }
+  .roles-grid, .how-steps { grid-template-columns: 1fr; }
+  .how-steps::before { display: none; }
+}

@@ -1,59 +1,62 @@
 /* Design tokens.
  *
- * The palette comes from fundus anatomy: the orange-red of the retina, the
- * cream-yellow of the optic disc, the deep red of its vessels. Around them sits
- * warm paper, the same ground as the project's README, so the app and its
- * write-up read as one piece of work.
+ * A formal, light clinical interface, in the manner of public health services
+ * (NHS, GOV.UK) and medical journals: white working surfaces on a cool grey
+ * page, near-black ink, serif headings, and colour kept for meaning.
  *
- * Retinal photographs themselves are always shown on a dark "lightbox", in both
- * themes, because that is how retinal images are read: a lit disc against a
- * dark surround. Only the page around them changes with the theme.
+ * Colour has two separate jobs and never mixes them:
+ *   - Interaction (buttons, links, focus, selection) is one deep clinical blue,
+ *     --accent.
+ *   - Clinical meaning (referable, urgent, recapture, clear) uses the warm
+ *     fundus colours. Orange-red therefore always means "this patient needs a
+ *     specialist", never "press here".
  *
- * Accent colours differ between themes on purpose. A disc-yellow that is
- * legible on near-black is unreadable on cream, so each theme carries its own
- * value tuned for contrast against its own ground.
+ * Retinal photographs are always shown on a black lightbox, because that is how
+ * retinal images are read: a lit disc against a dark surround.
  */
 
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap");
 
 :root {
-  --ground: #f4efe6;        /* page: warm paper */
-  --surface: #fbf8f2;       /* raised cards */
-  --sunk: #ede6da;          /* recessed: gauge tracks, inputs */
-  --line: #ddd3c4;          /* borders, dividers */
-  --ink: #25201b;           /* primary text */
-  --muted: #6f665c;         /* secondary text */
-  --faint: #8a8075;         /* tertiary: captions, axis labels */
+  --ground: #f4f6f9;        /* page: cool clinical grey */
+  --surface: #ffffff;       /* cards and the header */
+  --sunk: #eef1f5;          /* recessed: gauge tracks, inputs, chips */
+  --line: #dce2ea;          /* borders, dividers */
+  --ink: #142030;           /* primary text: near-black navy */
+  --muted: #4f5d6f;         /* secondary text */
+  --faint: #6f7c8c;         /* captions, axis labels */
+
+  --accent: #1d4f91;        /* interaction only: buttons, links, focus */
+  --accent-strong: #163e73;
 
   --retina: #b5441f;        /* referable */
-  --urgent: #c23a1c;        /* grade 4, gate failure */
-  --disc: #9a6410;          /* borderline, recapture */
-  --clear: #2f7d63;         /* non-referable, pass */
+  --urgent: #b42318;        /* grade 4, gate failure */
+  --disc: #9a5b06;          /* borderline, recapture */
+  --clear: #1e7356;         /* non-referable, pass */
 
-  --lightbox: #000;         /* behind every retinal photograph: the photo's own black */
-  --shadow: 0 1px 2px rgb(60 40 20 / 6%), 0 8px 24px -12px rgb(60 40 20 / 18%);
+  --lightbox: #000;         /* behind every retinal photograph */
+  --shadow: 0 1px 2px rgb(20 32 48 / 5%), 0 6px 20px -10px rgb(20 32 48 / 16%);
 
-  /* A serif for headings and the verdict gives the page a printed, human
-   * voice; IBM Plex Sans carries the interface; Plex Mono is kept for
-   * measured values only. */
+  /* Serif headings give the page the voice of a printed clinical report;
+   * IBM Plex Sans carries the interface; Plex Mono is for measured values. */
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* One modular scale, ratio 1.25, rather than sizes chosen per component. */
-  --t-xs: 12px;
-  --t-sm: 13.5px;
-  --t-base: 15px;
-  --t-md: 17px;
-  --t-lg: 21px;
-  --t-xl: 27px;
-  --t-2xl: 34px;
-  --t-3xl: 42px;
+  /* One modular scale, ratio 1.25. */
+  --t-xs: 12.5px;
+  --t-sm: 14px;
+  --t-base: 16px;
+  --t-md: 18px;
+  --t-lg: 22px;
+  --t-xl: 28px;
+  --t-2xl: 35px;
+  --t-3xl: 44px;
 
   --step: 8px;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --measure: 64ch;          /* line length ceiling for prose */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --measure: 68ch;
 
   /* Motion: short, eased, and never in the way. */
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -61,28 +64,6 @@
   --settle: 520ms;
 
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0f1319;
-    --surface: #161c24;
-    --sunk: #11161d;
-    --line: #262e39;
-    --ink: #f2efe9;
-    --muted: #a3acb8;
-    --faint: #75808e;
-
-    --retina: #e0693f;
-    --urgent: #ef6a45;
-    --disc: #e8c77a;
-    --clear: #5bb898;
-
-    --lightbox: #000;
-    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 30px -14px rgb(0 0 0 / 60%);
-
-    color-scheme: dark;
-  }
 }
 
 /* Every measured value is an instrument reading, so it is set in mono and
