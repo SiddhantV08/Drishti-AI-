@@ -456,3 +456,21 @@ Phases 1-5 are complete. Remaining is Phase 6: final README read-through,
 hosting decision (needs the owner: dataset licences for a public demo), demo
 video, and a browser check of the overlays, the guidelines panel and the new
 manual-review verdict.
+
+## 2026-12-17: formal light redesign of the web app
+
+- Light theme only, on request ("it must look formal"). The dark palette is gone.
+- Colour split by job: deep clinical blue (`--accent`) for anything clickable;
+  the warm fundus colours only for the brand mark and clinical severity, so
+  orange-red always means "needs a specialist", never "press here".
+- Header rebuilt after NHS and GOV.UK service headers: a full-width white band,
+  larger mark and name, a plain "Research prototype. Not a medical device." note,
+  and the section tabs on their own row.
+- Motion: the tab underline slides between tabs; the tab row sticks on scroll
+  and a small mark and name fade in beside it (scroll-driven, CSS only); a thin
+  travelling line under "Loading…" messages; header text rises in on load. All
+  of it is off under reduced motion.
+- The screening form is three numbered steps (Photographs, Patient details,
+  Grade), and the photo previews are shorter (3:2), so the form no longer reads
+  as one crowded block. Interactive controls lost their pill shape; status
+  labels keep it.

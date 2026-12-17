@@ -140,11 +140,14 @@ export function ScreeningForm({
 
       <DemoSamples setForm={setForm} />
 
+      <Step n={1} title="Photographs" note="One colour fundus photograph per eye. One eye is enough to begin.">
       <div className="screening-eyes">
         <EyeDrop label="Left eye" file={left} onPick={(f) => setForm({ left: f })} />
         <EyeDrop label="Right eye" file={right} onPick={(f) => setForm({ right: f })} />
       </div>
+      </Step>
 
+      <Step n={2} title="Patient details" note="Used on the report and in the review queue.">
       <div className="screening-patient">
         <label className="field">
           <span className="field-name">Patient ID</span>
@@ -163,7 +166,9 @@ export function ScreeningForm({
           <input type="number" value={years} onChange={(e) => setForm({ years: e.target.value })} />
         </label>
       </div>
+      </Step>
 
+      <Step n={3} title="Grade">
       <div className="screening-submit">
         <button className="primary" onClick={submit} disabled={busy || !ready}>
           {busy ? "Reading the photographs…" : "Start screening"}
@@ -174,6 +179,24 @@ export function ScreeningForm({
         )}
         {error && <p className="form-error">{error}</p>}
       </div>
+      </Step>
     </section>
+  );
+}
+
+/** One numbered step of the form: a marker and title on the left, the fields
+ *  on the right, as public-service forms lay out a sequence. */
+function Step({ n, title, note, children }: {
+  n: number; title: string; note?: string; children: React.ReactNode;
+}) {
+  return (
+    <fieldset className="step" style={{ "--i": n } as React.CSSProperties}>
+      <legend className="step-head">
+        <span className="step-n" aria-hidden="true">{n}</span>
+        <span className="step-title">{title}</span>
+      </legend>
+      {note && <p className="step-note">{note}</p>}
+      <div className="step-body">{children}</div>
+    </fieldset>
   );
 }

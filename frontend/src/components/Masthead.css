@@ -1,26 +1,33 @@
 .masthead {
   display: flex;
   align-items: center;
-  gap: calc(var(--step) * 1.75);
+  gap: calc(var(--step) * 2.25);
 }
 
 .masthead-name h1 {
-  font-size: var(--t-xl);
+  font-size: var(--t-2xl);
   font-weight: 600;
   line-height: 1;
+  letter-spacing: -0.015em;
+  animation: rise var(--settle) var(--ease) 120ms both;
 }
 .masthead-name h1 span {
   font-family: var(--sans);
   font-size: var(--t-sm);
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   color: var(--retina);
-  vertical-align: 0.45em;
-  margin-left: 2px;
+  vertical-align: 0.75em;
+  margin-left: 4px;
 }
-.masthead-name p { font-size: var(--t-sm); color: var(--muted); margin-top: 4px; }
+.masthead-name p {
+  font-size: var(--t-md);
+  color: var(--muted);
+  margin-top: 8px;
+  animation: rise var(--settle) var(--ease) 220ms both;
+}
 
-.mark { flex: none; filter: drop-shadow(0 4px 10px rgb(120 40 10 / 22%)); }
+.mark { flex: none; filter: drop-shadow(0 4px 10px rgb(120 40 10 / 20%)); }
 
 .mark-v {
   stroke-dasharray: 1;

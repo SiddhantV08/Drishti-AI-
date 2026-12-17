@@ -38,7 +38,7 @@ export function SimulationTable() {
     return (
       <section className="panel card rise">
         {head}
-        <p className="queue-empty">{error ?? "Running the scenarios…"}</p>
+        <p className="queue-empty" data-working={!error}>{error ?? "Running the scenarios…"}</p>
       </section>
     );
 

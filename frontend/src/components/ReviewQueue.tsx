@@ -25,7 +25,7 @@ export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
 
   let body;
   if (error) body = <p className="queue-empty">{error}</p>;
-  else if (!rows) body = <p className="queue-empty">Loading the queue…</p>;
+  else if (!rows) body = <p className="queue-empty" data-working>Loading the queue…</p>;
   else if (!rows.length)
     body = <p className="queue-empty">No screenings yet. Run one and it appears here.</p>;
   else

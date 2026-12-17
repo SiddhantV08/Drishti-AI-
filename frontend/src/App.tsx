@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CaseView } from "./components/CaseView";
 import { DemoBanner } from "./components/DemoSamples";
-import { Masthead } from "./components/Masthead";
+import { Masthead, RetinaMark } from "./components/Masthead";
 import { PatientResultView } from "./components/PatientResultView";
 import { ProvenanceBar } from "./components/ProvenanceBar";
 import { ReviewQueue } from "./components/ReviewQueue";
@@ -38,23 +38,58 @@ export default function App() {
     document.getElementById("result")?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
   }, [resultId]);
 
+  // The underline beneath the current tab is one element that slides between
+  // tabs, measured from the selected button.
+  const navRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const place = () => {
+      const on = nav.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!on) return;
+      nav.style.setProperty("--ink-x", `${on.offsetLeft}px`);
+      nav.style.setProperty("--ink-w", `${on.offsetWidth}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [tab]);
+
   return (
-    <div className="shell">
-      <div className="topbar">
-        <Masthead />
-        <nav className="tabs" role="tablist">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => go({ tab: key, caseId: null })}
-          >
-            {label}
-          </button>
-        ))}
-        </nav>
-      </div>
+    <>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Masthead />
+          <p className="site-header-note">
+            <span aria-hidden="true" />
+            Research prototype. Not a medical device.
+          </p>
+        </div>
+      </header>
+      <nav className="site-nav" aria-label="Sections">
+        <div className="site-nav-inner">
+          <span className="site-nav-brand" aria-hidden="true">
+            <RetinaMark size={22} />
+            Drishti
+          </span>
+          <div className="site-nav-tabs" role="tablist" ref={navRef}>
+            {TABS.map(([key, label]) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => go({ tab: key, caseId: null })}
+              >
+                {label}
+              </button>
+            ))}
+            <span className="site-nav-ink" aria-hidden="true" />
+          </div>
+        </div>
+      </nav>
+
+      <div className="shell">
       <DemoBanner />
 
       <main className="main">
@@ -95,6 +130,7 @@ export default function App() {
 
         {tab === "sim" && <SimulationTable />}
       </main>
-    </div>
+      </div>
+    </>
   );
 }
