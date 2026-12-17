@@ -52,7 +52,7 @@ public datasets, not a medical device.
 
 <br><br>
 
-![A screening result: the blurred left eye is refused and sent for recapture with no grade; the right eye is graded proliferative DR, urgent, with its lesion and optic disc maps and attention map](docs/images/screening-result.png)
+![A screening result in the health worker's workspace: the blurred left eye is refused and sent for a retake with no grade; the right eye is graded proliferative DR, an urgent referral, with its lesion and optic disc maps drawn on the photograph](docs/images/screening-result.png)
 
 <sub>Sample photographs from IDRiD (Porwal et al., 2018, CC BY 4.0); the left one was blurred on purpose to show the quality gate.</sub>
 
