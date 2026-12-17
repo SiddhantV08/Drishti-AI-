@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { scenarios, type MeanCI, type ScenarioResult } from "../api";
 import { pct } from "../lib/grade";
 import "./SimulationTable.css";
+import "./Workspace.css";
 
 const count = (v: MeanCI) => Math.round(v.mean).toLocaleString();
 const days = (v: MeanCI) => (v.mean < 0.5 ? "same day" : `${v.mean.toFixed(0)} d`);
@@ -25,21 +26,23 @@ export function SimulationTable() {
 
   const head = (
     <header className="panel-head">
-      <h2>Deployment simulation</h2>
+      <h2>Rollout planner</h2>
       <p>
-        What happens when a whole district screens with Drishti for a year: where the
-        queue backs up, how long patients wait for a specialist, and how many referable
-        cases the model's measured sensitivity would miss.
+        A year of screening across a district, simulated before it happens: how many
+        patients are referred, whether the eye specialists can keep up, how long patients
+        wait, and how many cases the model would miss.
       </p>
     </header>
   );
 
   if (error || !rows?.length)
     return (
-      <section className="panel card rise">
-        {head}
-        <p className="queue-empty" data-working={!error}>{error ?? "Running the scenarios…"}</p>
-      </section>
+      <PlannerLayout>
+        <section className="panel card rise">
+          {head}
+          <p className="queue-empty" data-working={!error}>{error ?? "Running the scenarios…"}</p>
+        </section>
+      </PlannerLayout>
     );
 
   const op = rows[0].operating_point;
@@ -47,6 +50,7 @@ export function SimulationTable() {
   const strained = rows.filter((r) => !r.meets_demand);
 
   return (
+    <PlannerLayout>
     <section className="panel card rise sim">
       {head}
       <p className="sim-takeaway">
@@ -108,5 +112,47 @@ export function SimulationTable() {
         not from field data.
       </p>
     </section>
+    </PlannerLayout>
+  );
+}
+
+/** The planning tool with a plain-language guide beside it, because the people
+ *  who use it plan budgets and staffing, not machine learning. */
+function PlannerLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="workspace workspace-right">
+      {children}
+      <aside className="rail" aria-label="How to read the planner">
+        <section className="rail-card">
+          <h3 className="rail-title">What this is</h3>
+          <p className="rail-text">
+            Before a district switches screening on, it needs to know whether its eye
+            specialists can keep up. Each scenario simulates a year of screening with
+            different numbers of clinics, patients and doctors.
+          </p>
+        </section>
+        <section className="rail-card">
+          <h3 className="rail-title">Reading a row</h3>
+          <dl className="legend">
+            <dt>Bottleneck</dt>
+            <dd>The part of the system that runs out of capacity first.</dd>
+            <dt>Network, Specialist</dt>
+            <dd>How busy each part is. Near 100% means patients start to wait.</dd>
+            <dt>Wait for review</dt>
+            <dd>How long the slowest tenth of referred patients wait for a specialist.</dd>
+            <dt>Missed referable</dt>
+            <dd>Patients who needed a specialist but were graded below the cut-off.</dd>
+          </dl>
+        </section>
+        <section className="rail-card">
+          <h3 className="rail-title">Measured or assumed</h3>
+          <p className="rail-text">
+            The model's accuracy is measured on photographs it never trained on. Staffing,
+            bandwidth and patient numbers are assumptions for each scenario, and are
+            labelled as such below the table.
+          </p>
+        </section>
+      </aside>
+    </div>
   );
 }

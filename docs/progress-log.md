@@ -474,3 +474,21 @@ manual-review verdict.
   Grade), and the photo previews are shorter (3:2), so the form no longer reads
   as one crowded block. Interactive controls lost their pill shape; status
   labels keep it.
+
+## 2026-12-17: role-based workspaces
+
+- The three people the app serves now each get their own workspace instead of
+  sharing one row of tabs: health worker (screening), eye specialist (review
+  queue), programme manager (rollout planner, formerly "deployment simulation").
+  A home page explains Drishti and sends each person to their workspace. There
+  is no sign-in in this research build, so the role is picked on the home page.
+- Layout uses side rails so guidance sits beside the task, not stacked in one
+  column. Health worker: a live step tracker and sample patients on the left,
+  photo-taking tips and "what happens next" on the right; the result now
+  replaces the form, with patient facts and "Next patient" on the left.
+  Specialist: worklist filters with live counts (To review, Urgent, Referable,
+  Retake needed, Routine, Reviewed). Planner: a plain-language guide to reading
+  the table.
+- Motion: hero findings appear one by one around a breathing retina; the
+  "how it works" line draws as it scrolls in; role cards lift; tracker steps
+  tick themselves off; filter changes cross-fade.

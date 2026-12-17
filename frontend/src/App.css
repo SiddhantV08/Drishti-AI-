@@ -11,7 +11,7 @@
 .site-header-inner,
 .site-nav-inner,
 .shell {
-  max-width: 1240px;
+  max-width: 1400px;
   margin: 0 auto;
   padding-inline: calc(var(--step) * 5);
 }
@@ -44,10 +44,15 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--disc) 20%, transparent);
 }
 
-/* --- Section navigation -----------------------------------------------------
- * Its own row beneath the header. It sticks to the top as the page scrolls,
- * and once the header has gone a small mark and name fade in beside the tabs,
- * so the page never loses its identity. */
+/* The name and mark are the way home. */
+.brand { background: none; border: none; padding: 0; text-align: left; border-radius: var(--radius-sm); }
+.brand:hover .masthead-name h1 { color: var(--accent); }
+.masthead-name h1 { transition: color var(--quick); }
+
+/* --- Workspace bar ----------------------------------------------------------
+ * Says whose workspace this is. It sticks to the top as the page scrolls, and
+ * once the header has gone a small mark fades in beside it, so the page never
+ * loses its identity. */
 .site-nav {
   position: sticky;
   top: 0;
@@ -55,14 +60,16 @@
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
-  view-transition-name: site-nav;
 }
-.site-nav-inner { display: flex; align-items: center; }
+.site-nav-inner { display: flex; align-items: center; gap: calc(var(--step) * 2); min-height: 64px; }
 
 .site-nav-brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
   font-family: var(--serif);
   font-size: var(--t-md);
   font-weight: 600;
@@ -73,35 +80,19 @@
 }
 .site-nav-brand .mark { filter: none; }
 
-.site-nav-tabs {
-  position: relative;
-  display: flex;
-  gap: calc(var(--step) * 4);
-}
-.site-nav-tabs button {
-  background: none;
-  border: none;
-  padding: calc(var(--step) * 2) 0;
-  color: var(--muted);
-  font-size: var(--t-base);
-  font-weight: 500;
-  transition: color var(--quick);
-}
-.site-nav-tabs button:hover,
-.site-nav-tabs button[aria-selected="true"] { color: var(--ink); }
-.site-nav-tabs button[aria-selected="true"] { font-weight: 600; }
-
-.site-nav-ink {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
+.workspace-id { display: flex; align-items: center; gap: 12px; animation: rise var(--settle) var(--ease) both; }
+.workspace-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--accent);
-  width: var(--ink-w, 0);
-  transform: translateX(var(--ink-x, 0));
-  transition: transform 380ms var(--ease), width 380ms var(--ease);
+  color: #fff;
 }
+.workspace-id strong { display: block; font-size: var(--t-base); line-height: 1.2; }
+.workspace-id small { display: block; font-size: var(--t-xs); color: var(--muted); }
+.workspace-switch { margin-left: auto; font-size: var(--t-sm); }
 
 @supports (animation-timeline: scroll()) {
   .site-nav-brand {
@@ -110,7 +101,7 @@
     animation-range: 90px 150px;
   }
   @keyframes nav-brand {
-    to { width: 150px; opacity: 1; }
+    to { width: 120px; opacity: 1; }
   }
   .site-nav {
     animation: nav-lift linear both;
@@ -129,11 +120,10 @@
 @media (max-width: 760px) {
   .site-header-inner, .site-nav-inner, .shell { padding-inline: calc(var(--step) * 2); }
   .site-header-inner { padding-block: calc(var(--step) * 2.5); }
-  .site-nav-tabs { gap: calc(var(--step) * 2.5); overflow-x: auto; }
-  .site-nav-tabs button { font-size: var(--t-sm); white-space: nowrap; }
+  .workspace-id small { display: none; }
 }
 
-/* View changes: header and tabs hold still while the page beneath cross-fades
+/* View changes: the header holds still while the page beneath cross-fades
  * and settles upward a few pixels. */
 ::view-transition-old(root) { animation: vt-out 180ms ease-in both; }
 ::view-transition-new(root) { animation: vt-in 320ms var(--ease) both; }

@@ -2,6 +2,19 @@ import { useEffect, useState } from "react";
 import { reviewQueue, type QueueRow } from "../api";
 import { GRADES, colourFor } from "../lib/grade";
 import "./ReviewQueue.css";
+import "./Workspace.css";
+
+/** The specialist's ways of slicing the worklist. "To review" is the default:
+ *  what still needs a decision, most urgent first. */
+const FILTERS: { key: string; label: string; hint: string; test: (r: QueueRow) => boolean }[] = [
+  { key: "pending", label: "To review", hint: "Waiting for your decision", test: (r) => r.review_status === "pending" },
+  { key: "urgent", label: "Urgent", hint: "Grade 4 or uncertain", test: (r) => r.priority === "urgent" },
+  { key: "review", label: "Referable", hint: "Grade 2 or 3", test: (r) => r.priority === "review" },
+  { key: "recapture", label: "Retake needed", hint: "No readable photograph", test: (r) => r.priority === null },
+  { key: "low", label: "Routine", hint: "Grade 0 or 1", test: (r) => r.priority === "low" },
+  { key: "done", label: "Reviewed", hint: "Already decided", test: (r) => r.review_status !== "pending" },
+  { key: "all", label: "All screenings", hint: "Everything on record", test: () => true },
+];
 
 /**
  * The ophthalmologist's worklist, most urgent first.
@@ -14,6 +27,7 @@ import "./ReviewQueue.css";
 export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
   const [rows, setRows] = useState<QueueRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState("pending");
 
   useEffect(() => {
     reviewQueue()
@@ -23,11 +37,16 @@ export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
 
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
+  const active = FILTERS.find((f) => f.key === filter)!;
+  const shown = rows?.filter(active.test) ?? null;
+
   let body;
   if (error) body = <p className="queue-empty">{error}</p>;
   else if (!rows) body = <p className="queue-empty" data-working>Loading the queue…</p>;
   else if (!rows.length)
     body = <p className="queue-empty">No screenings yet. Run one and it appears here.</p>;
+  else if (!shown?.length)
+    body = <p className="queue-empty">Nothing here right now.</p>;
   else
     body = (
       <table className="queue">
@@ -41,7 +60,7 @@ export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
+          {shown!.map((r, i) => (
             <tr
               key={r.screening_id}
               className="queue-row rise"
@@ -89,15 +108,46 @@ export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
     );
 
   return (
-    <section className="panel card rise">
-      <header className="panel-head">
-        <h2>Review queue</h2>
-        <p>
-          Every screening, most urgent first. Open a case to confirm the AI's result,
-          override it, or ask for a new photograph.
-        </p>
-      </header>
-      {body}
-    </section>
+    <div className="workspace workspace-left">
+      <aside className="rail" aria-label="Filter the queue">
+        <section className="rail-card">
+          <h3 className="rail-title">Worklist</h3>
+          <div className="filters" role="tablist">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                role="tab"
+                aria-selected={filter === f.key}
+                data-tone={f.key}
+                onClick={() => setFilter(f.key)}
+              >
+                <span>
+                  <strong>{f.label}</strong>
+                  <small>{f.hint}</small>
+                </span>
+                <span className="filter-count readout">{rows ? rows.filter(f.test).length : "–"}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="rail-card rail-note">
+          <h3 className="rail-title">Your decision is final</h3>
+          <p>
+            The AI's grade is a suggestion. Open a case to confirm it, change it, or ask the
+            clinic for a new photograph.
+          </p>
+        </section>
+      </aside>
+
+      <section className="panel card rise">
+        <header className="panel-head">
+          <h2>{active.label}</h2>
+          <p>
+            Most urgent first. Patients most likely to lose sight are always at the top.
+          </p>
+        </header>
+        <div key={filter} className="queue-swap">{body}</div>
+      </section>
+    </div>
   );
 }

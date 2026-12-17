@@ -1,6 +1,5 @@
 import { useEffect, useState, type DragEvent } from "react";
 import { analyze } from "../api";
-import { DemoSamples } from "./DemoSamples";
 import { RetinaMark } from "./Masthead";
 import type { ScreeningFormState } from "../lib/screeningForm";
 import "./ScreeningForm.css";
@@ -133,12 +132,10 @@ export function ScreeningForm({
       <div className="screening-intro">
         <h2>New screening</h2>
         <p>
-          Photograph each eye, add the patient's details, and start. Photographs that
-          can't be read are sent back for a retake rather than guessed at.
+          Add a photograph of each eye and the patient's details, then grade. Photographs
+          that can't be read are sent back for a retake rather than guessed at.
         </p>
       </div>
-
-      <DemoSamples setForm={setForm} />
 
       <Step n={1} title="Photographs" note="One colour fundus photograph per eye. One eye is enough to begin.">
       <div className="screening-eyes">
@@ -190,7 +187,7 @@ function Step({ n, title, note, children }: {
   n: number; title: string; note?: string; children: React.ReactNode;
 }) {
   return (
-    <fieldset className="step" style={{ "--i": n } as React.CSSProperties}>
+    <fieldset className="step" id={`step-${n}`} style={{ "--i": n } as React.CSSProperties}>
       <legend className="step-head">
         <span className="step-n" aria-hidden="true">{n}</span>
         <span className="step-title">{title}</span>
