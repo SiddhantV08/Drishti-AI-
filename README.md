@@ -337,6 +337,7 @@ frontend/src/components/    one component per file, CSS beside each
 experiments/                training scripts and every measured record
 scripts/                    data fetches, validation runs, README generation
 docs/progress-log.md        what was done, when, and why
+docs/viva-guide.md          the whole project explained from scratch, with likely questions
 ```
 
 ## Limitations
