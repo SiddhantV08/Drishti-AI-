@@ -1,0 +1,174 @@
+/* A workspace: side rails around the main work, so guidance and context sit
+ * beside the task instead of piling up above and below it. */
+.workspace {
+  display: grid;
+  gap: calc(var(--step) * 3.5);
+  align-items: start;
+}
+.workspace-three { grid-template-columns: 250px minmax(0, 1fr) 290px; }
+.workspace-left { grid-template-columns: 250px minmax(0, 1fr); }
+.workspace-right { grid-template-columns: minmax(0, 1fr) 320px; }
+.workspace > * { min-width: 0; }
+
+.rail {
+  position: sticky;
+  top: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--step) * 2.5);
+}
+.rail-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: calc(var(--step) * 2.75);
+  box-shadow: var(--shadow);
+}
+.rail-title {
+  font-family: var(--sans);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: calc(var(--step) * 2);
+}
+
+/* --- Step tracker: a vertical line of steps that tick themselves off ------- */
+.tracker { list-style: none; margin: 0; padding: 0; position: relative; }
+.tracker li { position: relative; }
+.tracker li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 34px;
+  bottom: -6px;
+  width: 2px;
+  background: var(--line);
+}
+.tracker li[data-done="true"]:not(:last-child)::before { background: var(--clear); transition: background 400ms; }
+.tracker button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 4px 0 18px;
+}
+.tracker-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  transition: background 300ms var(--ease), border-color 300ms, color 300ms, transform 300ms var(--ease);
+}
+.tracker li[data-done="true"] .tracker-dot {
+  background: var(--clear);
+  border-color: var(--clear);
+  color: #fff;
+  animation: tick 420ms var(--ease);
+}
+.tracker li[data-ready="true"] .tracker-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+  animation: ready 2.4s ease-in-out infinite;
+}
+@keyframes tick { 40% { transform: scale(1.18); } }
+@keyframes ready { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 6%, transparent); } }
+.tracker-text { display: flex; flex-direction: column; padding-top: 3px; }
+.tracker-text strong { font-weight: 600; font-size: var(--t-sm); }
+.tracker-text small { color: var(--muted); font-size: var(--t-xs); }
+.tracker button:hover strong { color: var(--accent); }
+
+/* Sample patients stack vertically in a rail. */
+.rail .samples-row { flex-direction: column; align-items: stretch; }
+.rail .sample { width: 100%; }
+.rail .samples-title { margin-bottom: 4px; }
+
+/* --- Photo tips ------------------------------------------------------------ */
+.tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.tips li { display: flex; gap: 12px; }
+.tips-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--accent);
+}
+.tips strong { display: block; font-size: var(--t-sm); }
+.tips small { display: block; color: var(--muted); font-size: var(--t-xs); line-height: 1.5; margin-top: 2px; }
+
+/* --- What happens next: a small timeline ------------------------------------ */
+.timeline { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.timeline li {
+  counter-increment: t;
+  position: relative;
+  padding: 0 0 14px 30px;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.timeline li::before {
+  content: counter(t);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 9.5px;
+  top: 24px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line);
+}
+
+/* --- Result rail ----------------------------------------------------------- */
+.patient-id { font-size: var(--t-lg); font-weight: 500; margin-bottom: calc(var(--step) * 1.5); }
+.facts { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: var(--t-sm); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; text-align: right; }
+.rail-actions { display: flex; flex-direction: column; gap: 10px; }
+.rail-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.rail-actions .secondary { padding: 10px 14px; }
+.rail .provenance { flex-direction: column; align-items: flex-start; gap: 2px; font-size: var(--t-xs); word-break: break-all; }
+
+@media (max-width: 1180px) {
+  .workspace-three { grid-template-columns: 240px minmax(0, 1fr); }
+  .workspace-three > .rail:last-child { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 860px) {
+  .workspace-three, .workspace-left, .workspace-right { grid-template-columns: 1fr; }
+  .workspace-three > .rail:last-child { grid-template-columns: 1fr; }
+  .rail { position: static; }
+}
+
+.rail-text { font-size: var(--t-sm); color: var(--muted); }
+.legend { margin: 0; font-size: var(--t-sm); }
+.legend dt { font-weight: 600; }
+.legend dd { margin: 2px 0 12px; color: var(--muted); }
+.legend dd:last-child { margin-bottom: 0; }
+.rail .provenance-key { display: block; margin: 6px 0 0 !important; }
+.rail .provenance-key:first-child { margin-top: 0 !important; }

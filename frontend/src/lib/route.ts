@@ -6,28 +6,30 @@ import { flushSync } from "react-dom";
  *
  * A screening queue is worked over hours by more than one person, so a case
  * needs to survive a refresh and be sendable to a colleague. The hash is
- * enough for that and needs no router: three tabs and an optional case id.
+ * enough for that and needs no router: a home page, one workspace per role,
+ * and an optional case id.
  *
- *   #/screen              #/queue              #/queue/<screening id>
+ *   #/   #/screen   #/queue   #/queue/<screening id>   #/sim
  */
-export type Tab = "screen" | "queue" | "sim";
+export type Tab = "home" | "screen" | "queue" | "sim";
 
 export interface Route {
   tab: Tab;
   caseId: string | null;
 }
 
-const TABS: Tab[] = ["screen", "queue", "sim"];
+const TABS: Tab[] = ["home", "screen", "queue", "sim"];
 
 export function parseHash(hash: string): Route {
   const [, tab, caseId] = hash.replace(/^#\/?/, "/").split("/");
   return {
-    tab: TABS.includes(tab as Tab) ? (tab as Tab) : "screen",
+    tab: TABS.includes(tab as Tab) ? (tab as Tab) : "home",
     caseId: caseId || null,
   };
 }
 
 export function formatHash({ tab, caseId }: Route): string {
+  if (tab === "home") return "#/";
   return caseId && tab === "queue" ? `#/queue/${caseId}` : `#/${tab}`;
 }
 

@@ -8,7 +8,8 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--t-base);
-  line-height: 1.55;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -23,7 +24,7 @@ p { margin: 0; }
 
 /* One focus treatment for the whole interface. A screening room is not a place
  * to hunt for where the keyboard is. */
-:focus-visible { outline: 2px solid var(--retina); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 input[type="text"],
 input[type="number"],
@@ -45,8 +46,8 @@ input[type="text"]:focus,
 input[type="number"]:focus,
 select:focus {
   outline: none;
-  border-color: var(--retina);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--retina) 18%, transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 /* Buttons: one solid action per view, outlined secondary actions, and quiet
@@ -55,42 +56,42 @@ button { font-family: var(--sans); cursor: pointer; color: inherit; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 button.primary {
-  background: var(--retina);
+  background: var(--accent);
   color: #fff;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: var(--t-base);
   font-weight: 600;
-  padding: calc(var(--step) * 1.5) calc(var(--step) * 3.5);
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--retina) 70%, transparent);
-  transition: transform var(--quick) var(--ease), filter var(--quick);
+  padding: calc(var(--step) * 1.6) calc(var(--step) * 3.5);
+  box-shadow: 0 1px 2px rgb(20 32 48 / 12%), inset 0 -2px 0 rgb(0 0 0 / 14%);
+  transition: transform var(--quick) var(--ease), background var(--quick);
 }
-button.primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+button.primary:hover:not(:disabled) { transform: translateY(-1px); background: var(--accent-strong); }
 button.primary:active:not(:disabled) { transform: translateY(0); }
 
 button.secondary {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-size: var(--t-sm);
   font-weight: 500;
   padding: var(--step) calc(var(--step) * 2.25);
   transition: border-color var(--quick), background var(--quick);
 }
-button.secondary:hover:not(:disabled) { border-color: var(--muted); }
+button.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 
 button.link {
   background: none;
   border: none;
   padding: 0;
-  color: var(--retina);
+  color: var(--accent);
   font-size: var(--t-sm);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--retina) 35%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
   text-underline-offset: 3px;
   transition: text-decoration-color var(--quick);
 }
-button.link:hover:not(:disabled) { text-decoration-color: var(--retina); }
+button.link:hover:not(:disabled) { text-decoration-color: var(--accent); }
 
 /* A card: the one raised surface the interface uses. */
 .card {
@@ -106,6 +107,31 @@ img { max-width: 100%; }
 /* Entrances. Content settles in rather than snapping, staggered by --i. */
 .rise { animation: rise var(--settle) var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Waiting on the server: a thin line beneath the message travels left to
+ * right, like an instrument that is still reading. */
+[data-working="true"], [data-working=""] {
+  position: relative;
+  padding-bottom: 12px;
+  max-width: 320px;
+}
+[data-working="true"]::after, [data-working=""]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat;
+  background-size: 40% 100%;
+  background-color: var(--sunk);
+  animation: working 1.4s var(--ease) infinite;
+}
+@keyframes working {
+  from { background-position: -60% 0; }
+  to { background-position: 160% 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -9,7 +9,7 @@
 .assistant-note { font-size: var(--t-sm); color: var(--muted); max-width: var(--measure); }
 
 .assistant-form { display: flex; gap: var(--step); max-width: 760px; margin-top: 4px; }
-.assistant-form input { flex: 1; border-radius: 999px; padding-left: 18px; }
+.assistant-form input { flex: 1; border-radius: var(--radius-sm); padding-left: 18px; }
 
 .assistant-examples { display: flex; flex-wrap: wrap; gap: 8px; }
 .assistant-examples .link {
@@ -17,7 +17,7 @@
   color: var(--ink);
   font-size: var(--t-xs);
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--sunk);
   border: 1px solid var(--line);
   transition: border-color var(--quick), transform var(--quick) var(--ease);
@@ -52,8 +52,8 @@
   border-radius: 50%;
   font-size: var(--t-xs);
   font-weight: 600;
-  color: var(--retina);
-  background: color-mix(in srgb, var(--retina) 12%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .quote blockquote {
   margin: 0;
@@ -75,5 +75,5 @@
 .assistant-sources ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .assistant-sources li { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-xs); }
 .assistant-source-title { color: var(--ink); font-weight: 500; }
-.assistant-source-ns { color: var(--retina); font-weight: 600; }
+.assistant-source-ns { color: var(--accent); font-weight: 600; }
 .assistant-source-ref { color: var(--faint); word-break: break-word; }
