@@ -1,6 +1,6 @@
 """Build the demo image set from real APTOS photographs.
 
-The set is not committed. APTOS is competition data and AGENTS.md keeps
+The set is not committed. APTOS is competition data and datasets are kept
 datasets out of git, so this fetches into `local-data/demo/`, which is ignored.
 
 The four ids below are not arbitrary. They are the most unambiguous correctly

@@ -117,7 +117,7 @@ def model_documentation() -> list[dict]:
         docs.append({**cite, "id": f"validation-{path.stem}", "section": "External validation",
                      "citation": f"experiments/validation/{path.name}", "text": text.strip()})
     docs.append({**cite, "id": "limitations", "section": "Limitations",
-                 "citation": "AGENTS.md (project rules)",
+                 "citation": "README.md (Limitations)",
                  "text": (
                      "Limitations of this screening system: it has been evaluated on public "
                      "benchmark and external datasets only and has not undergone clinical "

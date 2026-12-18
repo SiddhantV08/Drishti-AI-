@@ -9,7 +9,7 @@ them.
 Forty images, eight per grade, taken in a stable order from APTOS `train.csv`
 so the set is identical on every machine and the fit is reproducible. They land
 in gitignored `local-data/calibration/`; APTOS is competition data and
-AGENTS.md keeps datasets out of git.
+datasets are kept out of git.
 
     python scripts/fetch_calibration_images.py
 """

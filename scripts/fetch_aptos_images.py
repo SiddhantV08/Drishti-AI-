@@ -9,7 +9,7 @@ them.
 The archive is 10.2 GB (measured from the download's size header), and the
 extracted train_images/ is most of that, so peak disk use is near 18 GB. It
 goes into gitignored `local-data/aptos-full/`. APTOS is
-competition data: AGENTS.md keeps it out of git, and so does its licence.
+competition data, and its licence keeps it out of git.
 Removing it is `rm -rf local-data/aptos-full`.
 
     python scripts/fetch_aptos_images.py

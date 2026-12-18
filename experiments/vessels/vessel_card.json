@@ -87,7 +87,7 @@
     "best_select_dice": 0.9399387144151237,
     "best_step": 7000,
     "stopped_at_step": 7200,
-    "note": "Stopped at step 7,200 of 8,000 when Claude Code ended background jobs for low memory (2026-12-14 ~00:30). The checkpoint used is the best on the selection split among the checks that ran (every 1,000 steps); the step 8,000 check never ran. Written after the stop from history.json.",
+    "note": "Stopped at step 7,200 of 8,000 when the training process was stopped for low memory (2026-12-14 ~00:30). The checkpoint used is the best on the selection split among the checks that ran (every 1,000 steps); the step 8,000 check never ran. Written after the stop from history.json.",
     "counts": {
       "train": 538,
       "select": 60
