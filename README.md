@@ -336,6 +336,7 @@ backend/app/services/       quality, enhancement, classifier, explain, lesions, 
 frontend/src/components/    one component per file, CSS beside each
 experiments/                training scripts and every measured record
 scripts/                    data fetches, validation runs, README generation
+docs/images/                README banner, diagrams and screenshots
 ```
 
 ## Limitations
