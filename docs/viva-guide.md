@@ -364,12 +364,65 @@ Work not finished today carries over, so backlogs and waiting times **emerge** f
 
 ### 5.14 The website (`frontend/src/`)
 
-- **Stack:** React 19, TypeScript, Vite.
-- **Structure:** a home page, then one workspace per role (section 3).
-- **Design:** a formal light theme modelled on the NHS and GOV.UK design systems:
-  - one clinical blue for anything clickable,
-  - warm fundus colours only for clinical severity, so orange-red always means "needs a specialist".
-- **Motion:** subtle, and turned off for users who ask their system for reduced motion.
+**Stack.** React 19 with TypeScript, built by Vite. No UI library and no router library: the pages are plain components with their own CSS file beside them, which keeps the bundle small and every style easy to trace.
+
+**How it talks to the backend.** Every call goes through one file, `api.ts`, using the browser's `fetch`:
+
+| Call | Used by |
+|---|---|
+| `POST /screening/analyze` (both photos and patient details) | Health worker |
+| `GET /review/queue`, `GET /screening/<id>`, `POST /review/<id>` | Eye specialist |
+| `POST /clinical/ask` | Guidelines assistant |
+| `GET /screening/<id>/report.pdf` | The PDF report link |
+| `GET /simulation/scenarios` | Programme manager |
+
+The backend address comes from `VITE_API_BASE`, defaulting to `http://localhost:8000`. The TypeScript types in `api.ts` mirror `contract.py`, so a field renamed on one side breaks the build instead of silently showing nothing.
+
+**Pages and routing.** Where you are is kept in the URL after the `#` (`lib/route.ts`):
+
+| Address | Page | Who |
+|---|---|---|
+| `#/` | Home: what Drishti does, choose your role, the four steps of a screening | Anyone |
+| `#/screen` | Screening workspace | Health worker |
+| `#/queue`, `#/queue/<id>` | Review queue, and one case | Eye specialist |
+| `#/sim` | Rollout planner | Programme manager |
+
+Why the hash: a specialist works the queue for hours, so a case must survive a page refresh and be sendable to a colleague as a link. The hash gives that without a router library or server configuration.
+
+**Why the roles are separated.** An earlier version showed every feature as tabs on one page, so the person being screened appeared to have access to the specialists' queue and the planning tool. In reality the patient never touches the app: the health worker does the screening, the specialist reviews, and the manager plans. Each now gets their own workspace, and a bar under the header says which role you're in, with a "Change role" link. There's no sign-in yet (see section 8).
+
+**Each workspace: a three-column layout.** Each page keeps the main task in the middle and moves help and context to side rails, so nothing is crowded in one place:
+
+| Workspace | Left rail | Middle | Right rail |
+|---|---|---|---|
+| Health worker, before grading | A checklist that ticks itself as photos and details are added (clicking a step scrolls to it); sample patients | The form in three numbered steps: photographs, patient details, grade | Tips for a good photograph; what happens after grading |
+| Health worker, after grading | Patient facts; "Next patient" and "Change photographs"; which model and cut-offs produced the result | Each eye: photograph, attention map or detector maps, quality bars | The verdict: grade, referral, the 0–4 ladder, probability, retake notices, PDF download |
+| Eye specialist | Filters with live counts: to review, urgent, referable, retake needed, routine, reviewed | The list, or the opened case with confirm, override or request-recapture and the guidelines assistant | |
+| Programme manager | | The scenario table | How to read a row, and which inputs are measured versus assumed |
+
+On narrow screens the rails stack above and below the middle column, so it works on a tablet or phone.
+
+**Design.** A formal light theme modelled on the NHS and GOV.UK service design systems, the standard for public health websites:
+- **Colour has one meaning each.** One clinical blue (`--accent`) marks anything you can click. Warm fundus colours mark clinical severity only, so orange-red always means "needs a specialist", never "button".
+- **Type.** Source Serif 4 for headings, IBM Plex Sans for text, IBM Plex Mono for numbers and IDs, on a 16 px base size.
+- **Shapes.** Squarer corners on buttons and cards for a formal feel; rounded pills only for status tags such as "Urgent".
+- **Tokens.** Every colour, size and spacing is a variable in `styles/tokens.css`, so the whole look changes from one file.
+- **Light only, on purpose.** A clinic tool should look like a clinical document, not a gaming app; the photographs keep their own dark frames.
+
+**Motion.** Subtle, never decorative for its own sake, and all of it turned off when the user's system asks for reduced motion:
+
+| Effect | How it's done |
+|---|---|
+| Pages cross-fade when you change page or open a case | The browser's **View Transitions API** (`document.startViewTransition`, in `lib/route.ts`) |
+| The small Drishti mark fades into the role bar as the big header scrolls away | **Scroll-driven CSS animation** (`animation-timeline: scroll(root)`) |
+| The line joining the home page's four steps draws itself; result cards ease in | Scroll-driven animation tied to an element's visibility (`animation-timeline: view()`) |
+| Home page retina: vessels draw in, disc breathes, a ring turns, findings appear one by one | Plain CSS keyframes on an SVG |
+| The severity ladder counts up to the patient's grade; quality and lesion bars fill | CSS transitions |
+| A light sweeps across the photos while grading; a thin line runs under "Loading…" text | CSS keyframes |
+
+Scroll-driven animations are wrapped in `@supports`, so browsers without them simply show the finished state. No JavaScript animation library is used.
+
+**Accessibility.** Real buttons and form fields (keyboard-usable), tab controls marked with `role="tab"`, text descriptions on the photographs (decorative overlay layers are hidden from screen readers), colour never the only signal (every severity colour also has a word), and reduced-motion support throughout.
 
 ---
 
@@ -476,7 +529,8 @@ An **ablation** removes or swaps one technique, keeps everything else the same, 
 | **Phase 3: anatomy** | The vessel model on FIVES (with the training-mode evaluation bug caught and fixed); then the dedicated optic disc model |
 | **Phase 4: learned quality model** | **Deliberately skipped:** the classical gate already works and is calibrated, and a learned one needs a dataset too large for the machine |
 | **Phase 5: product** | The PDF report, the extractive guidelines assistant, the stochastic simulation (replacing a planned MATLAB/Simulink model and a single capacity formula), and the ablation study |
-| **Phase 6: presentation** | A README generated from the results, model weights published as a GitHub release (`models-v2`), an animated README, and the formal role-based website |
+| **Phase 6: presentation** | A README generated from the results, model weights published as a GitHub release (`models-v2`), an animated README and social preview card, and the website redesign below |
+| **Website redesign** | Three rounds driven by feedback. (1) A warm theme with dark mode. (2) A formal light-only theme after the NHS and GOV.UK design systems, with a bigger header and a numbered form. (3) Separate workspaces for the three roles, with side rails, after noticing that the patient-facing view was exposing the specialists' queue and the planning tool |
 
 **A theme worth saying out loud:** several of the most important moments were **bugs caught by tests or by a number that didn't make sense** (the soft-exudate collapse, the training-mode evaluation, the RGBA mask, fold 2's runaway scores, the focus metric failing on dim photos). Each time, the wrong number was thrown away rather than reported, and a check was added so it can't recur.
 
@@ -599,6 +653,24 @@ With realistic staffing the programme keeps up. The stress test shows that if sp
 - Sign-in and audit logging.
 - Hosting the demo (planned on Azure).
 
+**Q: Why is the review queue not visible to the patient?**
+Because the patient isn't a user. The health worker screens, the specialist reviews, the manager plans. An earlier version showed all three as tabs on one page, which was misleading; each role now has its own workspace. A real deployment would enforce this with sign-in and access control, which is listed as future work.
+
+**Q: What is the rollout planner for, and who uses it?**
+A district programme manager, before launching screening. It simulates a year of the programme to check whether the specialists can keep up with the referrals the model will generate, using the model's measured sensitivity and specificity. It's a planning tool, not part of screening a patient.
+
+**Q: Why React, and why no UI component library?**
+React is the most widely used way to build an interactive page from small components. The app has about twenty components, each with its own CSS, so a library would add weight and a generic look without saving much work. Vite gives instant reloads while developing and a small production build.
+
+**Q: How does the website know what a result looks like?**
+`frontend/src/api.ts` declares TypeScript types that mirror the backend's `contract.py`. If a field changes on one side and not the other, the TypeScript build fails, so the website can't silently misread a result.
+
+**Q: Why a light theme only?**
+It's a clinical tool used in bright clinics; light pages read like the clinical forms staff already use and print well. The design follows the NHS and GOV.UK systems, which are built and tested for health services. Photographs keep dark frames, because a fundus image reads best on black.
+
+**Q: How did you make the animations without hurting usability?**
+They're short, they only confirm something that happened (a page changed, a grade was reached, a step was ticked), and they use browser-native features: View Transitions and scroll-driven CSS. All of them switch off when the user's system asks for reduced motion, and browsers that don't support them just show the final state.
+
 **Q: What was the hardest problem?**
 Good answers, all true:
 - Training reliably on free Kaggle GPUs (crashes, memory deaths, queues), solved by saving finished folds and resuming.
@@ -667,7 +739,15 @@ Good answers, all true:
 | `experiments/lesions/`, `vessels/`, `optic_disc/` | Segmentation training and evaluation |
 | `experiments/validation/`, `failures/`, `ablation/` | Every measured result, as JSON |
 | `scripts/` | Data downloads, validation runs, cut-point fitting, README generation |
-| `frontend/src/` | The website (one component per file, CSS beside it) |
+| `frontend/src/api.ts` | Every call to the backend, and the result types mirroring `contract.py` |
+| `frontend/src/App.tsx` | The header, the role bar, and which page to show |
+| `frontend/src/lib/route.ts`, `lib/roles.ts` | The `#/` addresses with page cross-fades; the three roles' descriptions |
+| `frontend/src/styles/tokens.css`, `base.css` | Colours, fonts, sizes and spacing; shared button and loading styles |
+| `frontend/src/components/Home.tsx` | The home page and role choice |
+| `frontend/src/components/ScreeningWorkspace.tsx`, `ScreeningForm.tsx` | The health worker's page: checklist, form, tips, and the result layout |
+| `frontend/src/components/PatientResultView.tsx`, `EyePanel.tsx`, `EyeViewer.tsx`, `VerdictPanel.tsx`, `SeverityLadder.tsx` | Showing a result: each eye, the photo views and overlays, the verdict and 0–4 ladder |
+| `frontend/src/components/ReviewQueue.tsx`, `CaseView.tsx`, `ClinicalAssistant.tsx` | The specialist's queue, one case, and the guidelines assistant |
+| `frontend/src/components/SimulationTable.tsx` | The rollout planner |
 | `docs/progress-log.md` | A dated diary of everything done, and why |
 
 **To run it:** see "Run it" in the README. The model weights download with `gh release download models-v2 --dir matlab/models`.
