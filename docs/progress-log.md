@@ -492,3 +492,11 @@ manual-review verdict.
 - Motion: hero findings appear one by one around a breathing retina; the
   "how it works" line draws as it scrolls in; role cards lift; tracker steps
   tick themselves off; filter changes cross-fade.
+
+## 2026-12-18: viva guide updated for the new website
+- Section 5.14 rewritten: how the website talks to the backend, the `#/` pages,
+  why the three roles are separated, each workspace's three-column layout, the
+  design rules (one colour per meaning, fonts, tokens), how each animation is
+  built, and accessibility.
+- Section 7 gains the three rounds of the website redesign; section 9 gains six
+  website questions; section 11 lists the main frontend files.
